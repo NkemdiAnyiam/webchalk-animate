@@ -81,12 +81,12 @@ export class WebchalkPlaybackButtonElement extends HTMLElement {
     this.action = action;
 
     const htmlString = /*html*/`
-    <button class="playback-button">
-      <svg class="playback-button__symbol" xmlns="http://www.w3.org/2000/svg" width="81.83" height="81.83" viewBox="0 0 81.83 81.83">
-        <rect width="81.83" height="81.83" transform="translate(81.83 81.83) rotate(-180)" fill="none"/>
-        ${buttonShapeHtmlStr}
-      </svg>
-    </button>
+      <button class="playback-button">
+        <svg class="playback-button__symbol" xmlns="http://www.w3.org/2000/svg" width="81.83" height="81.83" viewBox="0 0 81.83 81.83">
+          <rect width="81.83" height="81.83" transform="translate(81.83 81.83) rotate(-180)" fill="none"/>
+          ${buttonShapeHtmlStr}
+        </svg>
+      </button>
     `;
 
     const template = document.createElement('template');
