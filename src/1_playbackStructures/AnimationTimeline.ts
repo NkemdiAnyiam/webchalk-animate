@@ -205,7 +205,6 @@ export type AnimTimelineUIMethods = {
    * @group GUI Methods
    */
   attachPlaybackButtons(options?: {
-    // TODO: Include jumping menu inside playback buttons container
     /**
      * The HTML element where the buttons container should be placed.
      * @defaultValue
@@ -841,6 +840,7 @@ export class AnimTimeline {
       >
       </webchalk-playback-buttons-container>
     `);
+    this.playbackButtonsContainer.animTimeline = this;
     buttonsContainerLocation.appendChild(this.playbackButtonsContainer);
 
     // create playback button element and attach to DOM

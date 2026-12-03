@@ -1,12 +1,16 @@
-.playback-button {
+@mixin playback-button-sizing {
   width: 25.6px;
   height: 25.6px;
-  background-color: var(--webchalk-playback-button-background-color);
-  border: 1.4px solid var(--webchalk-playback-button-background-color);
   border-radius: 2px;
+  border: 1.4px solid var(--webchalk-playback-button-background-color);
   padding: 1.8px !important;
-
   box-shadow: 3.2px 3.2px 3.2px rgba(0, 0, 0, 0.4);
+}
+
+.playback-button {
+  @include playback-button-sizing();
+
+  background-color: var(--webchalk-playback-button-background-color);
   transform: scale(1);
   transition: all 0.02s;
 

@@ -6,7 +6,14 @@
   }
 }
 
+.playback-buttons-container {
+  --hem: 10px;
+}
+
 .timeline, .playback-buttons-container {
+  --font-primary-family: "Verdana";
+  --font-code-family: "Cascadia Code", "Fira Code";
+  
   --color-primary-blue: #04448E;
   --color-gray-darkest: #121213;
   --color-gray: #4E4E4E;
