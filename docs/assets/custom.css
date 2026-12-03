@@ -99,10 +99,10 @@ li:has(> details > summary[data-key$="$hidden"]) {
   display: none;
 }
 
-h4:has([id^="Default Value"]) {
+h4#default-value {
   margin-top: 0;
 }
-h4:has([id^="Default Value"]) + pre {
+h4#default-value + pre {
   border: none;
 }
 
