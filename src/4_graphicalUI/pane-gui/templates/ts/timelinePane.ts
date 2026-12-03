@@ -8,8 +8,7 @@ export const htmlComponentStr = /*html*/`
     <header class="timeline__header">
       <h1 class="timeline__name"></h1>
 
-      
-      <div class="timeline__controls timeline__controls">
+      <div class="timeline__controls">
         <div class="timeline__controls-button-container">
           <button class="timeline__controls-button btn" popovertarget="timeline__controls-wrapper">
             <svg class="btn-icon" viewBox="0 0 12 12" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
@@ -26,19 +25,19 @@ export const htmlComponentStr = /*html*/`
           </button>
         </div>
 
-        <div class="timeline__controls-wrapper" id="timeline__controls-wrapper" popover>
+        <div class="timeline-controls-wrapper" id="timeline__controls-wrapper" popover>
           
-          <div class="timeline__control timeline__control--jump timeline__control--jump--step">
-            <label for="timeline__jump-input timeline__jump-input--step">Step</label>
-            <div class="timeline__jump-selection-container">
-              <div class="timeline__jump-input-wrapper" onclick="this.querySelector('input').focus()">
+          <div class="timeline-controls-wrapper__control timeline-controls-wrapper__control--jump timeline-controls-wrapper__control--jump--step">
+            <label class="timeline-controls-wrapper__control-label" for="timeline__jump-input--step">Step</label>
+            <div class="timeline-controls-wrapper__jump-selection-container">
+              <div class="timeline-controls-wrapper__jump-input-wrapper" onclick="this.querySelector('input').focus()">
                 <input
-                  id="timeline__jump-input--step" class="timeline__jump-input timeline__jump-input--step" type="text" list="timeline__jump-datalist--step"
+                  id="timeline__jump-input--step" class="timeline-controls-wrapper__jump-input timeline-controls-wrapper__jump-input--step" type="text" list="timeline__jump-datalist--step"
                 />
-                <datalist name="timeline__jump-datalist--step" id="timeline__jump-datalist--step" class="timeline__jump-datalist">
+                <datalist name="timeline__jump-datalist--step" id="timeline__jump-datalist--step" class="timeline-controls-wrapper__jump-datalist">
                 </datalist>
               </div>
-              <button class="timeline__jump-button jump-button">
+              <button class="timeline-controls-wrapper__jump-button jump-button">
                 <svg class="sequence__control-icon jump-button__icon" viewBox="0 0 12 11" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
                     <g transform="matrix(1,0,0,1,-1816,-1259.5)">
                       <g transform="matrix(1,0,0,0.983239,-180,15.3245)">
@@ -50,17 +49,17 @@ export const htmlComponentStr = /*html*/`
             </div>
           </div>
           
-          <div class="timeline__control timeline__control--jump timeline__control--jump--tag">
-            <label class="timeline__control-label" for="timeline__jump-input timeline__jump-input--tag">Tag</label>
-            <div class="timeline__jump-selection-container">
-              <div class="timeline__jump-input-wrapper" onclick="this.querySelector('input').focus()">
+          <div class="timeline-controls-wrapper__control timeline-controls-wrapper__control--jump timeline-controls-wrapper__control--jump--tag">
+            <label class="timeline-controls-wrapper__control-label" for="timeline__jump-input--tag">Tag</label>
+            <div class="timeline-controls-wrapper__jump-selection-container">
+              <div class="timeline-controls-wrapper__jump-input-wrapper" onclick="this.querySelector('input').focus()">
                 <input
-                  id="timeline__jump-input--tag" class="timeline__jump-input timline__jump-input--tag" type="text" list="timeline__jump-datalist--tag"
+                  id="timeline__jump-input--tag" class="timeline-controls-wrapper__jump-input timline-controls-wrapper__jump-input--tag" type="text" list="timeline__jump-datalist--tag"
                 />
-                <datalist name="timeline__jump-datalist--tag" id="timeline__jump-datalist--tag" class="timeline__jump-datalist">
+                <datalist name="timeline__jump-datalist--tag" id="timeline__jump-datalist--tag" class="timeline-controls-wrapper__jump-datalist">
                 </datalist>
               </div>
-              <button class="timeline__jump-button jump-button">
+              <button class="timeline-controls-wrapper__jump-button jump-button">
                 <svg class="sequence__control-icon jump-button__icon" viewBox="0 0 12 11" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
                     <g transform="matrix(1,0,0,1,-1816,-1259.5)">
                       <g transform="matrix(1,0,0,0.983239,-180,15.3245)">
@@ -72,17 +71,17 @@ export const htmlComponentStr = /*html*/`
             </div>
           </div>
 
-          <div class="timeline__control timeline__control--jump timeline__control--jump--heading">
-            <label class="timeline__control-label" for="timeline__jump-input timeline__jump-input--tag">Heading</label>
-            <div class="timeline__jump-selection-container">
-              <div class="timeline__jump-input-wrapper" onclick="this.querySelector('input').focus()">
+          <div class="timeline-controls-wrapper__control timeline-controls-wrapper__control--jump timeline-controls-wrapper__control--jump--heading">
+            <label class="timeline-controls-wrapper__control-label" for="timeline__jump-input--tag">Heading</label>
+            <div class="timeline-controls-wrapper__jump-selection-container">
+              <div class="timeline-controls-wrapper__jump-input-wrapper" onclick="this.querySelector('input').focus()">
                 <input
-                  id="timeline__jump-input--heading" class="timeline__jump-input timline__jump-input--heading" type="text" list="timeline__jump-datalist--heading"
+                  id="timeline__jump-input--heading" class="timeline-controls-wrapper__jump-input timline-controls-wrapper__jump-input--heading" type="text" list="timeline__jump-datalist--heading"
                 />
-                <datalist name="timeline__jump-datalist--heading" id="timeline__jump-datalist--heading" class="timeline__jump-datalist">
+                <datalist name="timeline__jump-datalist--heading" id="timeline__jump-datalist--heading" class="timeline-controls-wrapper__jump-datalist">
                 </datalist>
               </div>
-              <button class="timeline__jump-button jump-button">
+              <button class="timeline-controls-wrapper__jump-button jump-button">
                 <svg class="sequence__control-icon jump-button__icon" viewBox="0 0 12 11" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
                     <g transform="matrix(1,0,0,1,-1816,-1259.5)">
                       <g transform="matrix(1,0,0,0.983239,-180,15.3245)">
@@ -94,15 +93,15 @@ export const htmlComponentStr = /*html*/`
             </div>
           </div>
     
-          <div class="timeline__control timeline__control--opacity">
+          <div class="timeline-controls-wrapper__control timeline__control--opacity">
             <label for="timeline__opacity-slider">Opacity</label>
             <div class="timeline__opacity-slider-wrapper">
               <input type="range" class="timeline__opacity-slider" id="timeline__opacity-slider" min="5" />
             </div>
           </div>
     
-          <div class="timeline__control timeline__control--dock">
-            <label class="timeline__control-label" for="timeline__dock-select">Dock</label>
+          <div class="timeline-controls-wrapper__control timeline__control--dock">
+            <label class="timeline-controls-wrapper__control-label" for="timeline__dock-select">Dock</label>
             <div class="timeline__dock-selection-container">
               <div class="timeline__dock-select-wrapper">
                 <select id="timeline__dock-select" class="timeline__dock-select">
@@ -113,6 +112,7 @@ export const htmlComponentStr = /*html*/`
               </div>
             </div>
           </div>
+          
         </div>
   
       </div>

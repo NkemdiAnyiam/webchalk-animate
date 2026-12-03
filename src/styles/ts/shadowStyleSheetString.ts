@@ -7,7 +7,13 @@ export const shadowStyleSheetString = /*css*/`
   --hem: 10px;
 }
 
+.playback-buttons-container {
+  --hem: 10px;
+}
+
 .timeline, .playback-buttons-container {
+  --font-primary-family: "Verdana";
+  --font-code-family: "Cascadia Code", "Fira Code";
   --color-primary-blue: #04448E;
   --color-gray-darkest: #121213;
   --color-gray: #4E4E4E;
@@ -83,6 +89,91 @@ button {
   fill: var(--color-gray-lightest);
   width: 100%;
   height: 100%;
+}
+
+.timeline-controls-wrapper {
+  position: fixed;
+  top: anchor(50%);
+  left: anchor(50%);
+  padding: calc(1 * var(--hem));
+  background-color: var(--color-primary-blue);
+  border: 4px solid var(--color-gray-darkest);
+  color: var(--color-gray-lightest);
+  border-radius: 6px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  column-gap: calc(3 * var(--hem));
+  flex-direction: column;
+  row-gap: calc(1.8 * var(--hem));
+}
+.timeline-controls-wrapper:not(:popover-open) {
+  display: none;
+}
+.timeline-controls-wrapper:not([popover-visible]) {
+  opacity: 0;
+}
+.timeline-controls-wrapper[popover-showabove] {
+  top: unset;
+  bottom: anchor(50%);
+}
+.timeline-controls-wrapper[popover-showleft] {
+  left: unset;
+  right: anchor(50%);
+}
+.timeline-controls-wrapper:not([popover-showleft]):not([popover-showabove]) {
+  border-top-left-radius: initial;
+}
+.timeline-controls-wrapper[popover-showleft]:not([popover-showabove]) {
+  border-top-right-radius: initial;
+}
+.timeline-controls-wrapper:not([popover-showleft])[popover-showabove] {
+  border-bottom-left-radius: initial;
+}
+.timeline-controls-wrapper[popover-showleft][popover-showabove] {
+  border-bottom-right-radius: initial;
+}
+.timeline-controls-wrapper__control {
+  display: flex;
+  gap: calc(0.6 * var(--hem));
+  align-items: baseline;
+  flex-direction: column;
+}
+.timeline-controls-wrapper__jump-selection-container {
+  position: relative;
+  font-size: inherit;
+  background-color: var(--color-gray-lightest);
+  border-radius: 2px;
+  padding: calc(0.2 * var(--hem)) calc(0.4 * var(--hem));
+  color: var(--color-gray-darkest);
+  display: flex;
+  gap: calc(0.5 * var(--hem));
+}
+.timeline-controls-wrapper__jump-input-wrapper {
+  display: flex;
+}
+.timeline-controls-wrapper__jump-input-wrapper::after {
+  content: "▼";
+  align-self: center;
+  display: block;
+  color: currentColor;
+  font-size: calc(1 * var(--hem));
+  scale: 1 0.7;
+  pointer-events: none;
+}
+.timeline-controls-wrapper__jump-input {
+  appearance: none;
+  background-color: transparent;
+  border: none;
+  min-width: calc(4 * var(--hem));
+  padding: 1px 2px;
+  field-sizing: content;
+}
+.timeline-controls-wrapper input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+.timeline-controls-wrapper__jump-button {
+  height: calc(2 * var(--hem));
 }
 
 .timeline__inner-wrapper {
@@ -345,8 +436,6 @@ button {
   --color-text-editor-light: #CDCDCD;
   --color-text-editor-dark: #242424;
   --color-text-editor-darkest: #141414;
-  --font-primary-family: "Verdana";
-  --font-code-family: "Cascadia Code", "Fira Code";
   --timeline-opacity: 100%;
   container-name: timeline-gui;
   container-type: size;
@@ -414,7 +503,7 @@ button {
   background-color: var(--color-error-dark);
 }
 :host(.error) .timeline__header,
-:host(.error) .timeline__controls-wrapper {
+:host(.error) .timeline-controls-wrapper {
   background-color: var(--color-error-dark);
   border-bottom-color: var(--color-error-darkest);
 }
@@ -462,7 +551,7 @@ button {
   column-gap: calc(3 * var(--hem));
   row-gap: calc(2.4 * var(--hem));
 }
-.timeline__header:has(.timeline__controls-wrapper[popover]) {
+.timeline__header:has(.timeline-controls-wrapper[popover]) {
   column-gap: calc(2.4 * var(--hem));
   justify-content: space-between;
 }
@@ -483,7 +572,7 @@ button {
 
 .timeline__controls {
   position: relative;
-  anchor-name: --controls-popover-anchor;
+  anchor-name: --timeline-controls-popover-anchor;
 }
 
 .timeline__controls-button-container {
@@ -500,104 +589,11 @@ button {
   padding: calc(0.2 * var(--hem));
 }
 
-.timeline__controls-wrapper {
-  display: flex;
-  column-gap: calc(3 * var(--hem));
+.timeline .timeline-controls-wrapper {
+  position-anchor: --timeline-controls-popover-anchor;
 }
-
-.timeline__controls-wrapper {
-  position: fixed;
-  position-anchor: --controls-popover-anchor;
-  top: anchor(50%);
-  left: anchor(50%);
-  padding: calc(1 * var(--hem));
-  background-color: var(--color-primary-blue);
-  border: 4px solid var(--color-gray-darkest);
-  border-radius: 6px;
-  max-height: 400px;
-  overflow-y: auto;
-  flex-direction: column;
-  row-gap: calc(1.8 * var(--hem));
-}
-.timeline__controls-wrapper:not(:popover-open) {
-  display: none;
-}
-.timeline__controls-wrapper:not([popover-visible]) {
-  opacity: 0;
-}
-.timeline__controls-wrapper[popover-showabove] {
-  top: unset;
-  bottom: anchor(50%);
-}
-.timeline__controls-wrapper[popover-showleft] {
-  left: unset;
-  right: anchor(50%);
-}
-.timeline__controls-wrapper:not([popover-showleft]):not([popover-showabove]) {
-  border-top-left-radius: initial;
-}
-.timeline__controls-wrapper[popover-showleft]:not([popover-showabove]) {
-  border-top-right-radius: initial;
-}
-.timeline__controls-wrapper:not([popover-showleft])[popover-showabove] {
-  border-bottom-left-radius: initial;
-}
-.timeline__controls-wrapper[popover-showleft][popover-showabove] {
-  border-bottom-right-radius: initial;
-}
-.timeline__controls-wrapper .timeline__control {
-  flex-direction: column;
-}
-.timeline__controls-wrapper .timeline__control .timeline__opacity-slider-wrapper {
+.timeline .timeline-controls-wrapper .timeline__control.timeline__opacity-slider-wrapper {
   align-self: initial;
-}
-
-.timeline__control {
-  display: flex;
-  gap: calc(0.6 * var(--hem));
-  align-items: baseline;
-}
-
-.timeline__jump-selection-container {
-  position: relative;
-  font-size: inherit;
-  background-color: var(--color-gray-lightest);
-  border-radius: 2px;
-  padding: calc(0.2 * var(--hem)) calc(0.4 * var(--hem));
-  color: var(--color-gray-darkest);
-  display: flex;
-  gap: calc(0.5 * var(--hem));
-}
-
-.timeline__jump-input-wrapper {
-  display: flex;
-}
-
-.timeline__jump-input-wrapper::after {
-  content: "▼";
-  align-self: center;
-  display: block;
-  color: currentColor;
-  font-size: calc(1 * var(--hem));
-  scale: 1 0.7;
-  pointer-events: none;
-}
-
-.timeline__jump-input {
-  appearance: none;
-  background-color: transparent;
-  border: none;
-  min-width: calc(4 * var(--hem));
-  padding: 1px 2px;
-  field-sizing: content;
-}
-
-input::-webkit-calendar-picker-indicator {
-  display: none !important;
-}
-
-.timeline__jump-button {
-  height: calc(2 * var(--hem));
 }
 
 .timeline__opacity-slider-wrapper {
@@ -1736,11 +1732,11 @@ code {
 .playback-button {
   width: 25.6px;
   height: 25.6px;
-  background-color: var(--webchalk-playback-button-background-color);
-  border: 1.4px solid var(--webchalk-playback-button-background-color);
   border-radius: 2px;
+  border: 1.4px solid var(--webchalk-playback-button-background-color);
   padding: 1.8px !important;
   box-shadow: 3.2px 3.2px 3.2px rgba(0, 0, 0, 0.4);
+  background-color: var(--webchalk-playback-button-background-color);
   transform: scale(1);
   transition: all 0.02s;
   cursor: pointer;
@@ -1784,11 +1780,18 @@ code {
   background-color: var(--color-primary-blue);
   border: 4px solid var(--color-gray-darkest);
   opacity: 0.4;
+  font-family: var(--font-primary-family);
+  font-size: calc(1.2 * var(--hem));
+  font-weight: 400;
   transition: opacity 0.1s;
 }
 
 :host([disabled]) .playback-buttons-container {
   background-color: var(--color-error-dark);
+}
+:host([disabled]) .timeline-controls-wrapper {
+  background-color: var(--color-error-dark);
+  border-bottom-color: var(--color-error-darkest);
 }
 
 .playback-buttons-container:hover,
@@ -1801,6 +1804,25 @@ code {
   padding: 6px;
   display: flex;
   gap: 6px;
+}
+
+.playback-buttons-container__timeline-controls-button-container {
+  position: relative;
+  anchor-name: --playback-buttons-container-controls-popover-anchor;
+}
+
+.playback-buttons-container .timeline-controls-wrapper {
+  position-anchor: --playback-buttons-container-controls-popover-anchor;
+}
+
+.playback-buttons-container__timeline-controls-button {
+  width: 25.6px;
+  height: 25.6px;
+  border-radius: 2px;
+  border: 1.4px solid var(--webchalk-playback-button-background-color);
+  padding: 1.8px !important;
+  box-shadow: 3.2px 3.2px 3.2px rgba(0, 0, 0, 0.4);
+  order: 100;
 }
 
 .connector__svg {
