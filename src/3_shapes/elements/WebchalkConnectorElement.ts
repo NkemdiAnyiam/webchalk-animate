@@ -261,7 +261,6 @@ export class WebchalkConnectorElement extends HTMLElement {
   private markersPath: SVGPathElement;
   private maskPath: SVGPathElement;
   private gBody: SVGGElement;
-  private mask: SVGMaskElement;
   get pathElement(): Readonly<SVGPathElement> { return this.mainPath; }
 
   private pointAComputed: [elemA: DOMElement, xPlacement: ParsedMultiUnitPlacement, yPlacement: ParsedMultiUnitPlacement] | null = null;
@@ -354,7 +353,7 @@ export class WebchalkConnectorElement extends HTMLElement {
 
       <svg class="connector__svg">
         <g class="connector__g-body">
-          <mask id="${maskId}" maskUnits="userSpaceOnUse">
+          <mask id="${maskId}" maskUnits="objectBoundingBox">
             <g class="connector__mask-group">
               <marker id="${markerIdPrefix}-a--mask" class="connector__marker" orient="auto-start-reverse"></marker>
               <marker id="${markerIdPrefix}-b--mask" class="connector__marker" orient="auto"></marker>
@@ -385,7 +384,6 @@ export class WebchalkConnectorElement extends HTMLElement {
     this.mainPath = this.gBody.querySelector('.connector__path--layer') as SVGPathElement;
     this.markersPath = this.gBody.querySelector('.connector__path--markers-guide') as SVGPathElement;
     this.maskPath = this.gBody.querySelector('.connector__path--mask') as SVGPathElement;
-    this.mask = this.gBody.querySelector('mask') as SVGMaskElement;
 
     this.setMarkers({
       ...(this.usesMarkerA ? {A: {}} : {}),
@@ -684,18 +682,6 @@ export class WebchalkConnectorElement extends HTMLElement {
     if (changedX || changedY) {
       this.setPathCoordinates({ax, ay, bx, by});
       this._pathLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
-    }
-
-    // When modifying the coordinates of the <path> within the <mask>, the mask bounds apparently are not updated.
-    // This causes the path to be cut off, so the width, height, and location of the mask need to be changed
-    // to properly frame the masked path. 25px of padding are added to account for markers.
-    if (changedX) {
-      this.mask.width.baseVal.valueAsString = `${Math.abs(bx - ax) + 50}`;
-      this.mask.x.baseVal.valueAsString = `${Math.min(ax, bx) - 25}`;
-    }
-    if (changedY) {
-      this.mask.height.baseVal.valueAsString = `${Math.abs(by - ay) + 50}`;
-      this.mask.y.baseVal.valueAsString = `${Math.min(ay, by) - 25}`;
     }
   }
 
