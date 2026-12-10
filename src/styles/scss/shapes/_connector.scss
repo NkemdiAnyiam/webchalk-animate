@@ -17,6 +17,10 @@
           
 }
 
+.connector__markers-group {
+  pointer-events: none;
+}
+
 .connector__path {
   fill: none;
 }

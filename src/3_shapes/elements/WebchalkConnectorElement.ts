@@ -305,8 +305,6 @@ export class WebchalkConnectorElement extends HTMLElement {
     const { ax, ay, bx, by } = newCoords;
     const newD = `M ${ax} ${ay} Q ${(bx + ax) / 2} ${(by + ay) / 2} ${bx} ${by}`;
     this.mainPath.setAttribute('d', newD);
-    this.markersPath.setAttribute('d', newD);
-    this.maskPath.setAttribute('d', newD);
   }
 
   getBoundingClientRect() {
@@ -357,19 +355,18 @@ export class WebchalkConnectorElement extends HTMLElement {
             <g class="connector__mask-group">
               <marker id="${markerIdPrefix}-a--mask" class="connector__marker" orient="auto-start-reverse"></marker>
               <marker id="${markerIdPrefix}-b--mask" class="connector__marker" orient="auto"></marker>
-
-              <path class="connector__path connector__path--mask" d="M 0 0 Q 0 0 0 0" />
+              <use href="#connector__path--layer" class="connector__path connector__path--mask" pathLength="none" />
             </g>
           </mask>
+
+          <g mask="url(#${maskId})" class="connector__layer-group">
+            <path id="connector__path--layer" class="connector__path connector__path--layer" d="M 0 0 Q 0 0 0 0" pathLength="1" />
+          </g>
 
           <g class="connector__markers-group">
             <marker id="${markerIdPrefix}-a--layer" class="connector__marker" orient="auto-start-reverse"></marker>
             <marker id="${markerIdPrefix}-b--layer" class="connector__marker" orient="auto"></marker>
-            <path class="connector__path connector__path--markers-guide" d="M 0 0 Q 0 0 0 0" pathLength="1" />
-          </g>
-
-          <g mask="url(#${maskId})" class="connector__layer-group">
-            <path class="connector__path connector__path--layer" d="M 0 0 Q 0 0 0 0" pathLength="1" />
+            <use href="#connector__path--layer" class="connector__path connector__path--markers-guide" />
           </g>
         </g>
       </svg>
@@ -479,12 +476,11 @@ export class WebchalkConnectorElement extends HTMLElement {
     const markerWidth = Number.parseFloat(this.getAttribute(`marker-${lCase}-width`) ?? this.getAttribute('marker-width') ?? '10px');
     const markerHeight = Number.parseFloat(this.getAttribute(`marker-${lCase}-height`) ?? this.getAttribute('marker-height') ?? '10px');
     
-    // create new layer marker
-    const oldMarkerEl = this.gBody.querySelector(`marker#${this.markerIdPrefix}-${lCase}--layer`) as SVGMarkerElement;
+    // create new marker for layer and mask
     const newMarkerStr = /*html*/`
       <marker
         class="connector__marker"
-        id="${this.markerIdPrefix}-${lCase}--layer"
+        id=""
         markerWidth="${markerWidth}" markerHeight="${markerHeight}"
         refX="${markerWidth}" refY="${markerHeight/2}" orient=${uCase === 'A' ? 'auto-start-reverse' : 'auto'}
         markerUnits="userSpaceOnUse"
@@ -493,24 +489,12 @@ export class WebchalkConnectorElement extends HTMLElement {
       </marker>
     `;
 
-    oldMarkerEl.insertAdjacentHTML('afterend', newMarkerStr);
+    const oldMarkerEl = this.gBody.querySelector(`marker#${this.markerIdPrefix}-${lCase}--layer`) as SVGMarkerElement;
+    oldMarkerEl.insertAdjacentHTML('afterend', newMarkerStr.replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--layer"`));
     oldMarkerEl.remove();
     
-    // create new mask marker
     const oldMarkerMaskEl = this.gBody.querySelector(`marker#${this.markerIdPrefix}-${lCase}--mask`) as SVGMarkerElement;
-    const newMarkerMaskStr = /*html*/`
-      <marker
-        class="connector__marker"
-        id="${this.markerIdPrefix}-${lCase}--mask"
-        markerWidth="${markerWidth}" markerHeight="${markerHeight}"
-        refX="${markerWidth}" refY="${markerHeight/2}" orient=${uCase === 'A' ? 'auto-start-reverse' : 'auto'}
-        markerUnits="userSpaceOnUse"
-      >
-        <path d="M0,0 L0,${markerHeight} L${markerWidth},${markerHeight/2} L0,0" />
-      </marker>
-    `;
-
-    oldMarkerMaskEl.insertAdjacentHTML('afterend', newMarkerMaskStr);
+    oldMarkerMaskEl.insertAdjacentHTML('afterend', newMarkerStr.replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--mask"`));
     oldMarkerMaskEl.remove();
 
     this[`usesMarker${uCase}`] = true;
