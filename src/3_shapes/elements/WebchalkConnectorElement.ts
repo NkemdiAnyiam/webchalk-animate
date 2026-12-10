@@ -488,16 +488,26 @@ export class WebchalkConnectorElement extends HTMLElement {
         refX="${markerWidth}" refY="${markerHeight/2}" orient=${uCase === 'A' ? 'auto-start-reverse' : 'auto'}
         markerUnits="userSpaceOnUse"
       >
-        <path d="M0,0 L0,${markerHeight} L${markerWidth},${markerHeight/2} L0,0" />
+        <path d="" />
       </marker>
     `;
 
     const oldMarkerEl = this.gBody.querySelector(`marker#${this.markerIdPrefix}-${lCase}--layer`) as SVGMarkerElement;
-    oldMarkerEl.insertAdjacentHTML('afterend', newMarkerStr.replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--layer"`));
+    oldMarkerEl.insertAdjacentHTML(
+      'afterend',
+      newMarkerStr
+        .replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--layer"`)
+        .replace(/path d=".*"/, `path d="M0,0 L0,${markerHeight} L${markerWidth},${markerHeight/2} L0,0"`)
+    );
     oldMarkerEl.remove();
     
     const oldMarkerMaskEl = this.gBody.querySelector(`marker#${this.markerIdPrefix}-${lCase}--mask`) as SVGMarkerElement;
-    oldMarkerMaskEl.insertAdjacentHTML('afterend', newMarkerStr.replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--mask"`));
+    oldMarkerMaskEl.insertAdjacentHTML(
+      'afterend',
+      newMarkerStr
+        .replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--mask"`)
+        .replace(/path d=".*"/, `path d="M0,0 L0,${markerHeight} L${markerWidth},${markerHeight} L${markerWidth},0 L0,0"`)
+    );
     oldMarkerMaskEl.remove();
 
     this[`usesMarker${uCase}`] = true;
