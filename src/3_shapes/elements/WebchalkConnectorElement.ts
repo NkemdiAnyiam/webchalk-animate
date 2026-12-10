@@ -198,7 +198,7 @@ export type ConnectorPointArg = [element: Element | null | undefined, placement:
 export class WebchalkConnectorElement extends HTMLElement {
   /**@internal*/ static addToCustomElementRegistry() { customElements.define('webchalk-connector', WebchalkConnectorElement); }
   private static staticId: number = 0;
-  private static observedAttributes = ['tracking-disabled', 'marker-a', 'marker-b'];
+  private static observedAttributes = ['tracking-disabled'];
 
   /** @see {@link ShapeFactoryFunctions.drawConnector} */
   static create<T extends Parameters<ShapeFactoryFunctions_Connector['drawConnector']>>(pointA: T[0], pointB: T[1], config: T[2] = {}): WebchalkConnectorElement {
@@ -257,19 +257,19 @@ export class WebchalkConnectorElement extends HTMLElement {
     if (usesMarkerB) { this.setAttribute('marker-b', ''); }
     else { this.removeAttribute('marker-b'); }
   }
-  private queueRedrawMask = false;
-  private lineLayer: SVGLineElement;
-  private lineMask: SVGLineElement;
+  private mainPath: SVGPathElement;
+  private markersPath: SVGPathElement;
+  private maskPath: SVGPathElement;
   private gBody: SVGGElement;
   private mask: SVGMaskElement;
-  get lineElement(): Readonly<SVGLineElement> { return this.lineLayer; }
+  get pathElement(): Readonly<SVGPathElement> { return this.mainPath; }
 
   private pointAComputed: [elemA: DOMElement, xPlacement: ParsedMultiUnitPlacement, yPlacement: ParsedMultiUnitPlacement] | null = null;
   private pointBComputed: [elemB: DOMElement, xPlacement: ParsedMultiUnitPlacement, yPlacement: ParsedMultiUnitPlacement] | null = null;
   private pointA: ConnectorPoint | null = null;
   private pointB: ConnectorPoint | null = null;
-  private _lineLength = 0;
-  get lineLength() { return this._lineLength; }
+  private _pathLength = 0;
+  get pathLength() { return this._pathLength; }
   get autoRedrawEnabled(): boolean {
     const attrVal = this.getAttribute('tracking-disabled');
     return (attrVal === null) || attrVal !== 'false';
@@ -281,29 +281,33 @@ export class WebchalkConnectorElement extends HTMLElement {
   private haltContinuousUpdates = false;
   private continuousTrackingReqId: number = NaN;
 
-  private markerAWidth = 0;
-  private markerBWidth = 0;
+  get pathCoords() {
+    const coords = this.mainPath
+      .getAttribute('d')!
+      .match(/M (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) Q -?\d+(?:\.\d+)? -?\d+(?:\.\d+)? (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
+    ;
 
-  get ax(): number { return this.lineLayer.x1.baseVal.value; }
-  get bx(): number { return this.lineLayer.x2.baseVal.value; }
-  get ay(): number { return this.lineLayer.y1.baseVal.value; }
-  get by(): number { return this.lineLayer.y2.baseVal.value; }
+    return {ax: Number(coords[1]), ay: Number(coords[2]), bx: Number(coords[3]), by: Number(coords[4])};
+  }
+  get pathCurve() {
+    const coords = this.mainPath
+      .getAttribute('d')!
+      .match(/Q (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) L (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
+    ;
 
-  private set ax(val: number) {
-    this.lineLayer.x1.baseVal.value = val;
-    // this.lineMask.x1.baseVal.value = val;
+    return {ax: Number(coords[1]), ay: Number(coords[2]), bx: Number(coords[3]), by: Number(coords[4])};
   }
-  private set bx(val: number) {
-    this.lineLayer.x2.baseVal.value = val;
-    // this.lineMask.x2.baseVal.value = val;
-  }
-  private set ay(val: number) {
-    this.lineLayer.y1.baseVal.value = val;
-    // this.lineMask.y1.baseVal.value = val;
-  }
-  private set by(val: number) {
-    this.lineLayer.y2.baseVal.value = val;
-    // this.lineMask.y2.baseVal.value = val;
+  get ax(): number { return this.pathCoords.ax; }
+  get ay(): number { return this.pathCoords.ay; }
+  get bx(): number { return this.pathCoords.bx; }
+  get by(): number { return this.pathCoords.by; }
+
+  private setPathCoordinates(newCoords: {ax: number; ay: number; bx: number; by: number;}) {
+    const { ax, ay, bx, by } = newCoords;
+    const newD = `M ${ax} ${ay} Q ${(bx + ax) / 2} ${(by + ay) / 2} ${bx} ${by}`;
+    this.mainPath.setAttribute('d', newD);
+    this.markersPath.setAttribute('d', newD);
+    this.maskPath.setAttribute('d', newD);
   }
 
   getBoundingClientRect() {
@@ -323,12 +327,12 @@ export class WebchalkConnectorElement extends HTMLElement {
     // FUTURE: In the future, https://github.com/w3c/csswg-drafts/issues/8361 could help prevent <svg> from contributing to overflow
     const htmlString = /*html*/`
       <style>
-        .connector__line--layer {
+        .connector__path--markers-guide {
           marker-start: url(#${markerIdPrefix}-a--layer);
           marker-end: url(#${markerIdPrefix}-b--layer);
         }
 
-        .connector__line--mask {
+        .connector__path--mask {
           marker-start: url(#${markerIdPrefix}-a--mask);
           marker-end: url(#${markerIdPrefix}-b--mask);
         }
@@ -355,15 +359,18 @@ export class WebchalkConnectorElement extends HTMLElement {
               <marker id="${markerIdPrefix}-a--mask" class="connector__marker" orient="auto-start-reverse"></marker>
               <marker id="${markerIdPrefix}-b--mask" class="connector__marker" orient="auto"></marker>
 
-              <line class="connector__line connector__line--mask" />
+              <path class="connector__path connector__path--mask" d="M 0 0 Q 0 0 0 0" />
             </g>
           </mask>
 
-          <g mask="url(#${maskId})" class="connector__layer-group">
+          <g class="connector__markers-group">
             <marker id="${markerIdPrefix}-a--layer" class="connector__marker" orient="auto-start-reverse"></marker>
             <marker id="${markerIdPrefix}-b--layer" class="connector__marker" orient="auto"></marker>
+            <path class="connector__path connector__path--markers-guide" d="M 0 0 Q 0 0 0 0" pathLength="1" />
+          </g>
 
-            <line class="connector__line connector__line--layer" pathLength="1" />
+          <g mask="url(#${maskId})" class="connector__layer-group">
+            <path class="connector__path connector__path--layer" d="M 0 0 Q 0 0 0 0" pathLength="1" />
           </g>
         </g>
       </svg>
@@ -375,8 +382,9 @@ export class WebchalkConnectorElement extends HTMLElement {
     shadow.append(element);
     
     this.gBody = shadow.querySelector('.connector__g-body') as SVGGElement;
-    this.lineLayer = this.gBody.querySelector('.connector__line--layer') as SVGLineElement;
-    this.lineMask = this.gBody.querySelector('.connector__line--mask') as SVGLineElement;
+    this.mainPath = this.gBody.querySelector('.connector__path--layer') as SVGPathElement;
+    this.markersPath = this.gBody.querySelector('.connector__path--markers-guide') as SVGPathElement;
+    this.maskPath = this.gBody.querySelector('.connector__path--mask') as SVGPathElement;
     this.mask = this.gBody.querySelector('mask') as SVGMaskElement;
 
     this.setMarkers({
@@ -396,12 +404,6 @@ export class WebchalkConnectorElement extends HTMLElement {
         else {
           this.pauseAutoRedraw();
         }
-        break;
-
-      case 'marker-a':
-      case 'marker-b':
-        if (this.isConnected) { this.redrawMaskLine(); }
-        else { this.queueRedrawMask = true; }
         break;
     }
   }
@@ -477,7 +479,6 @@ export class WebchalkConnectorElement extends HTMLElement {
     if (height) { this.setAttribute(`marker-${lCase}-height`, height); }
     
     const markerWidth = Number.parseFloat(this.getAttribute(`marker-${lCase}-width`) ?? this.getAttribute('marker-width') ?? '10px');
-    this[`marker${uCase}Width`] = markerWidth;
     const markerHeight = Number.parseFloat(this.getAttribute(`marker-${lCase}-height`) ?? this.getAttribute('marker-height') ?? '10px');
     
     // create new layer marker
@@ -504,7 +505,7 @@ export class WebchalkConnectorElement extends HTMLElement {
         class="connector__marker"
         id="${this.markerIdPrefix}-${lCase}--mask"
         markerWidth="${markerWidth}" markerHeight="${markerHeight}"
-        refX="${0}" refY="${markerHeight/2}" orient=${uCase === 'A' ? 'auto-start-reverse' : 'auto'}
+        refX="${markerWidth}" refY="${markerHeight/2}" orient=${uCase === 'A' ? 'auto-start-reverse' : 'auto'}
         markerUnits="userSpaceOnUse"
       >
         <path d="M0,0 L0,${markerHeight} L${markerWidth},${markerHeight/2} L0,0" />
@@ -636,7 +637,8 @@ export class WebchalkConnectorElement extends HTMLElement {
       return;
     }
     if (!pointA || !pointB || !pointA[0].isConnected || !pointB[0].isConnected) {
-      this.ax = this.ay = this.bx = this.by = 0;
+      // this.ax = this.ay = this.bx = this.by = 0;
+      this.setPathCoordinates({ax: 0, ay: 0, bx: 0, by: 0});
       return;
     }
 
@@ -648,7 +650,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     // if offsetParent is null, then the connector or an ancestor is invisible (so no point in updating)
     if (!offsetParent) { return; }
 
-    // The x and y coordinates of the line need to be with respect to the left top of document.
+    // The x and y coordinates of the path need to be with respect to the left top of document.
     // Thus, we must subtract the offsetParent element's current left and top from the total offset.
     // But because elements start in their parent's Content box (which excludes the border) instead of the Fill area,
     // (which includes the border), our element's left and top are offset by the offsetParent element's border width with
@@ -664,7 +666,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     const {left: aLeft, right: aRight, top: aTop, bottom: aBottom} = getBoundingClientRectOfHidden(pointA[0]);
     const {left: bLeft, right: bRight, top: bTop, bottom: bBottom} = getBoundingClientRectOfHidden(pointB[0]);
 
-    // Change x and y coords of our <svg>'s nested <line> based on the bounding boxes of the A and B reference elements.
+    // Change x and y coords of our <svg>'s nested <path> based on the bounding boxes of the A and B reference elements.
     // The offset with respect to the reference elements' lefts and tops is calculated using linear interpolation.
     const  ax = (1 - pointA[1][0]) * aLeft + (pointA[1][0]) * aRight  + pointA[1][1] + connectorLeftOffset;
     const  ay = (1 - pointA[2][0]) * aTop  + (pointA[2][0]) * aBottom + pointA[2][1] + connectorTopOffset;
@@ -672,34 +674,21 @@ export class WebchalkConnectorElement extends HTMLElement {
     const  by = (1 - pointB[2][0]) * bTop  + (pointB[2][0]) * bBottom + pointB[2][1] + connectorTopOffset;
     let changedX = false;
     let changedY = false;
-    if (!equalWithinTol(ax, this.ax)) {
-      this.ax = ax;
+    if (!equalWithinTol(ax, this.ax) || !equalWithinTol(bx, this.bx)) {
       changedX = true;
     }
-    if (!equalWithinTol(ay, this.ay)) {
-      this.ay = ay;
-      changedY = true;
-    }
-    if (!equalWithinTol(bx, this.bx)) {
-      this.bx = bx;
-      changedX = true;
-    }
-    if (!equalWithinTol(by, this.by)) {
-      this.by = by;
+    if (!equalWithinTol(ay, this.ay) || !equalWithinTol(by, this.by)) {
       changedY = true;
     }
 
     if (changedX || changedY) {
-      this._lineLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
-      this.redrawMaskLine();
-    }
-    else if (this.queueRedrawMask) {
-      this.redrawMaskLine();
+      this.setPathCoordinates({ax, ay, bx, by});
+      this._pathLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
     }
 
-    // When modifying the coordinates of the <line> within the <mask>, the mask bounds apparently are not updated.
-    // This causes the line to be cut off, so the width, height, and location of the mask need to be changed
-    // to properly frame the masked line. 25px of padding are added to account for markers.
+    // When modifying the coordinates of the <path> within the <mask>, the mask bounds apparently are not updated.
+    // This causes the path to be cut off, so the width, height, and location of the mask need to be changed
+    // to properly frame the masked path. 25px of padding are added to account for markers.
     if (changedX) {
       this.mask.width.baseVal.valueAsString = `${Math.abs(bx - ax) + 50}`;
       this.mask.x.baseVal.valueAsString = `${Math.min(ax, bx) - 25}`;
@@ -707,46 +696,6 @@ export class WebchalkConnectorElement extends HTMLElement {
     if (changedY) {
       this.mask.height.baseVal.valueAsString = `${Math.abs(by - ay) + 50}`;
       this.mask.y.baseVal.valueAsString = `${Math.min(ay, by) - 25}`;
-    }
-  }
-
-  /**
-   * Redraws the mask line to A) match the layer line and B) compensate for markers to
-   * prevent layer line from poking out of markers at the end.
-   */
-  private redrawMaskLine() {
-    this.queueRedrawMask = false;
-
-    const { ax, ay, bx, by } = this;
-
-    // If markers are present, shorten that side of the mask line by the equivalent of the marker width
-    // (marker refX is already set to 0 to compensate) to cut off the pieces of the layer line that stick
-    // outside of the markers.
-    let lineUnitLength: number;
-    const lineMask = this.lineMask;
-
-    if (this.usesMarkerA) {
-      lineUnitLength = this.lineLength > 0 ? 1 / this.lineLength : 0;
-      const ax_mask = ax + (lineUnitLength) * (bx - ax) * this.markerAWidth;
-      const ay_mask = ay + (lineUnitLength) * (by - ay) * this.markerAWidth;
-      lineMask.x1.baseVal.value = ax_mask;
-      lineMask.y1.baseVal.value = ay_mask;
-    }
-    else {
-      lineMask.x1.baseVal.value = this.ax;
-      lineMask.y1.baseVal.value = this.ay;
-    }
-
-    if (this.usesMarkerB) {
-      lineUnitLength ??= this.lineLength > 0 ? 1 / this.lineLength : 0;
-      const bx_mask = bx + (lineUnitLength) * (ax - bx) * this.markerBWidth;
-      const by_mask = by + (lineUnitLength) * (ay - by) * this.markerBWidth;
-      lineMask.x2.baseVal.value = bx_mask;
-      lineMask.y2.baseVal.value = by_mask;
-    }
-    else {
-      lineMask.x2.baseVal.value = this.bx;
-      lineMask.y2.baseVal.value = this.by;
     }
   }
 
