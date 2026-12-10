@@ -303,8 +303,10 @@ export class WebchalkConnectorElement extends HTMLElement {
 
   private setPathCoordinates(newCoords: {ax: number; ay: number; bx: number; by: number;}) {
     const { ax, ay, bx, by } = newCoords;
-    const newD = `M ${ax} ${ay} Q ${(bx + ax) / 2} ${(by + ay) / 2} ${bx} ${by}`;
+    const newD = `M ${ax} ${ay} Q ${500} ${(by + ay) / 2} ${bx} ${by}`;
     this.mainPath.setAttribute('d', newD);
+    this.markersPath.setAttribute('d', newD);
+    this.maskPath.setAttribute('d', newD);
   }
 
   getBoundingClientRect() {
@@ -355,18 +357,19 @@ export class WebchalkConnectorElement extends HTMLElement {
             <g class="connector__mask-group">
               <marker id="${markerIdPrefix}-a--mask" class="connector__marker" orient="auto-start-reverse"></marker>
               <marker id="${markerIdPrefix}-b--mask" class="connector__marker" orient="auto"></marker>
-              <use href="#connector__path--layer" class="connector__path connector__path--mask" pathLength="none" />
+
+              <path class="connector__path connector__path--mask" d="M 0 0 Q 0 0 0 0" />
             </g>
           </mask>
 
           <g mask="url(#${maskId})" class="connector__layer-group">
-            <path id="connector__path--layer" class="connector__path connector__path--layer" d="M 0 0 Q 0 0 0 0" pathLength="1" />
+            <path class="connector__path connector__path--layer" d="M 0 0 Q 0 0 0 0" pathLength="1" />
           </g>
 
           <g class="connector__markers-group">
             <marker id="${markerIdPrefix}-a--layer" class="connector__marker" orient="auto-start-reverse"></marker>
             <marker id="${markerIdPrefix}-b--layer" class="connector__marker" orient="auto"></marker>
-            <use href="#connector__path--layer" class="connector__path connector__path--markers-guide" />
+            <path class="connector__path connector__path--markers-guide" d="M 0 0 Q 0 0 0 0" pathLength="1" />
           </g>
         </g>
       </svg>
