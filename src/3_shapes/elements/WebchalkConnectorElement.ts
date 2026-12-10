@@ -303,7 +303,7 @@ export class WebchalkConnectorElement extends HTMLElement {
 
   private setPathCoordinates(newCoords: {ax: number; ay: number; bx: number; by: number;}) {
     const { ax, ay, bx, by } = newCoords;
-    const newD = `M ${ax} ${ay} Q ${500} ${(by + ay) / 2} ${bx} ${by}`;
+    const newD = `M ${ax} ${ay} Q ${(bx + ax) / 2} ${(by + ay) / 2} ${bx} ${by}`;
     this.mainPath.setAttribute('d', newD);
     this.markersPath.setAttribute('d', newD);
     this.maskPath.setAttribute('d', newD);
