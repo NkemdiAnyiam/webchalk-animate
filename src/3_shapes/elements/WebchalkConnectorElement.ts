@@ -388,8 +388,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     this.setMarkers({
       ...(this.usesMarkerA ? {A: {}} : {}),
       ...(this.usesMarkerB ? {B: {}} : {}),
-    }
-    );
+    });
     this.checkInlinePoints();
   }
 
