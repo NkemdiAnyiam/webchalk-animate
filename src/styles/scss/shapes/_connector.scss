@@ -8,43 +8,36 @@
   visibility: initial;
 }
 
-.connector__mask-group {
-  stroke: white !important;
-  fill: white !important;
-}
-
-.connector__layer-group {
-          
-}
-
 .connector__markers-group {
   pointer-events: none;
 }
 
 .connector__path {
   fill: none;
-}
 
-.connector__path--layer {
-  stroke-dasharray: 1 !important;
-}
+  &--mask {
+    stroke: white !important;
+    fill: white !important;
+    stroke-dashoffset: 0 !important;
+  }
+  
+  &--layer {
+    stroke-dasharray: 1 !important;
+  }
 
-.connector__path--markers-guide {
-  stroke-dashoffset: 1 !important;
-  stroke: transparent !important;
-  fill: transparent !important;
-}
-
-.connector__path--mask {
-  stroke-dashoffset: 0 !important;
+  &--markers-guide {
+    stroke-dashoffset: 1 !important;
+    stroke: transparent !important;
+    fill: transparent !important;
+  }
 }
 
 .connector__marker {
   display: none;
   stroke: none;
-}
 
-mask .connector__marker {
-  stroke: black !important;
-  fill: black !important;
+  &--mask {
+    stroke: black !important;
+    fill: black !important;
+  }
 }

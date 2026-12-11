@@ -355,8 +355,8 @@ export class WebchalkConnectorElement extends HTMLElement {
         <g class="connector__g-body">
           <mask id="${maskId}" maskUnits="objectBoundingBox">
             <g class="connector__mask-group">
-              <marker id="${markerIdPrefix}-a--mask" class="connector__marker" orient="auto-start-reverse"></marker>
-              <marker id="${markerIdPrefix}-b--mask" class="connector__marker" orient="auto"></marker>
+              <marker id="${markerIdPrefix}-a--mask" class="connector__marker connector__marker--mask" orient="auto-start-reverse"></marker>
+              <marker id="${markerIdPrefix}-b--mask" class="connector__marker connector__marker--mask" orient="auto"></marker>
 
               <path class="connector__path connector__path--mask" d="M 0 0 Q 0 0 0 0" />
             </g>
@@ -506,6 +506,7 @@ export class WebchalkConnectorElement extends HTMLElement {
       'afterend',
       newMarkerStr
         .replace(/id=".*"/, `id="${this.markerIdPrefix}-${lCase}--mask"`)
+        .replace(/class="(.*)"/, `class="$1 connector__marker--mask"`)
         .replace(/path d=".*"/, `path d="M0,0 L0,${markerHeight} L${markerWidth},${markerHeight} L${markerWidth},0 L0,0"`)
     );
     oldMarkerMaskEl.remove();
