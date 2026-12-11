@@ -641,7 +641,9 @@ export class WebchalkConnectorElement extends HTMLElement {
     // To properly place the endpoints, we need the positions of their bounding boxes.
     
     // Use offsetParent instead of direct parent to properly get nearest positioned ancestor
-    const offsetParent = this.offsetParent;
+    // If equal to <body> (which happens if there is no positioned ancestor), use <html> instead
+    // to account for special case where <body> is pushed away from the top-left of the viewport
+    const offsetParent = this.offsetParent === document.querySelector('body') ? document.documentElement : this.offsetParent;
 
     // if offsetParent is null, then the connector or an ancestor is invisible (so no point in updating)
     if (!offsetParent) { return; }
