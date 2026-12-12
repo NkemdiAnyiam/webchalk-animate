@@ -768,20 +768,15 @@ export class WebchalkConnectorElement extends HTMLElement {
       const buffer = ((Number(this.getAttribute('stroke-width')) || 1) / 2) + 10; // 10px padding
       const {px, py} = this.pathCurve;
 
-      if (changedX) {
-        const minX = Math.min(ax, bx, px) - buffer;
-        const maxX = Math.max(ax, bx, px) + buffer;
-        const width = maxX - minX;
-        this.mask.width.baseVal.valueAsString = `${width}`;
-        this.mask.x.baseVal.valueAsString = `${minX}`;
-      }
-      if (changedY) {
-        const minY = Math.min(ay, by, py) - buffer;
-        const maxY = Math.max(ay, by, py) + buffer;
-        const height = maxY - minY;
-        this.mask.height.baseVal.valueAsString = `${height}`;
-        this.mask.y.baseVal.valueAsString = `${minY}`;
-      }
+      const minX = Math.min(ax, bx, px) - buffer;
+      const maxX = Math.max(ax, bx, px) + buffer;
+      this.mask.width.baseVal.valueAsString = `${maxX - minX}`;
+      this.mask.x.baseVal.valueAsString = `${minX}`;
+
+      const minY = Math.min(ay, by, py) - buffer;
+      const maxY = Math.max(ay, by, py) + buffer;
+      this.mask.height.baseVal.valueAsString = `${maxY - minY}`;
+      this.mask.y.baseVal.valueAsString = `${minY}`;
     }
   }
 
