@@ -1,0 +1,12 @@
+body {
+  margin: 20rem;
+}
+
+.square {
+  width: 10rem;
+  height: 10rem;
+}
+
+.circle--green {
+  background-color: #88ff55;
+}
