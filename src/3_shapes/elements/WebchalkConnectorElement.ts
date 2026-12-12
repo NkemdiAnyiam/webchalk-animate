@@ -454,7 +454,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     const { ax, ay, bx, by } = newCoords;
 
     if (!curve) {
-      return`M ${ax} ${ay} Q ${ax} ${ay} ${bx} ${by}`;
+      return `M ${ax} ${ay} Q ${ax} ${ay} ${bx} ${by}`;
     }
     else {
       // compute perpendicular unit vector
