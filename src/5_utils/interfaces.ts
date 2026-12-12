@@ -151,7 +151,7 @@ export type MultiUnitOrderedPairString = `(${MultiUnitPlacementX}, ${MultiUnitPl
  * A tuple containing the result of parsing a multi-unit placement string
  * into a percentage number (where 1 means 100%) and a pixels number.
  */
-export type ParsedMultiUnitPlacement = [percentage: number, pixels: number];
+export type ParsedMultiUnitPlacement = {percentage: number; pixels: number;};
 
 /**
  * All the possible values of an {@link AnimClip} subclass instance's category value.

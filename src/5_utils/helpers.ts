@@ -252,7 +252,7 @@ export const parseXYAlignmentString = (tupleStr: `${CssXAlignment} ${CssYAlignme
   return tupleStr?.split(' ') as [x: CssXAlignment, y: CssYAlignment] | undefined;
 };
 
-export function parseMultiUnitPlacement(offset: MultiUnitOrderedPairString): [ParsedMultiUnitPlacement, ParsedMultiUnitPlacement] {
+export function parseMultiUnitPlacement(offset: MultiUnitOrderedPairString): {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement} {
   // if (typeof offset === 'number') { return [offset, 0]; }
 
   let matchX, matchY;
@@ -274,10 +274,10 @@ export function parseMultiUnitPlacement(offset: MultiUnitOrderedPairString): [Pa
   const [valX1, operatorX = '+', valX2] = matchX.slice(1, 4);
   const [valY1, operatorY = '+', valY2] = matchY.slice(1, 4);
 
-  return [
-    parseMultiUnitPlacementHelper(valX1, valX2, operatorX),
-    parseMultiUnitPlacementHelper(valY1, valY2, operatorY)
-  ];
+  return {
+    x: parseMultiUnitPlacementHelper(valX1, valX2, operatorX),
+    y: parseMultiUnitPlacementHelper(valY1, valY2, operatorY)
+  };
 }
 
 function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: string): ParsedMultiUnitPlacement {
@@ -285,11 +285,11 @@ function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: str
 
   // if first value is a percentage, then the second MUST be px (or nothing)
   if (val1.includes('%')) {
-    return [Number.parseFloat(val1) / 100, Number.parseFloat(val2 ?? '0px') * sign];
+    return {percentage: Number.parseFloat(val1) / 100, pixels: Number.parseFloat(val2 ?? '0px') * sign};
   }
   // if the first value is px, then the second MUST be a percentage (or nothing), so just swap placement in tuple
   else if (val1.includes('px')) {
-    return [Number.parseFloat(val2 ?? '0%') / 100, Number.parseFloat(val1) * sign];
+    return {percentage: Number.parseFloat(val2 ?? '0%') / 100, pixels: Number.parseFloat(val1) * sign};
   }
   // otherwise, first value must be a keyword, and second could be px, %, or nothing
   else {
@@ -313,11 +313,11 @@ function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: str
 
     // if second value is a percentage
     if (val2?.includes('%')) {
-      return [alignmentPerc + Number.parseFloat(val2 ?? '0%') / 100 * sign, 0];
+      return {percentage: alignmentPerc + Number.parseFloat(val2 ?? '0%') / 100 * sign, pixels: 0};
     }
     // if second value is px
     else {
-      return [alignmentPerc, Number.parseFloat(val2 ?? '0px') * sign];
+      return {percentage: alignmentPerc, pixels: Number.parseFloat(val2 ?? '0px') * sign};
     }
   }
 }
@@ -333,16 +333,16 @@ function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: str
  */
 export const computeSelfScrollingBounds = (scrollable: Element, target: Element, scrollOptions: ScrollingOptions): {fromXY: [number, number], toXY: [number, number]} => {
   // determines the intersection point of the target
-  const [
-    [offsetPercX, offsetPixelsX],
-    [offsetPercY, offsetPixelsY]
-  ] = parseMultiUnitPlacement(`(${scrollOptions.targetOffset?.[0] ?? '0px'}, ${scrollOptions.targetOffset?.[1] ?? '0px'})`);
+  const {
+    x: {percentage: offsetPercX, pixels: offsetPixelsX},
+    y: {percentage: offsetPercY, pixels: offsetPixelsY}
+   } = parseMultiUnitPlacement(`(${scrollOptions.targetOffset?.[0] ?? '0px'}, ${scrollOptions.targetOffset?.[1] ?? '0px'})`);
   // determines the intersection point of the scrolling container
 
-  const [
-    [placementOffsetPercX, placementOffsetPixelsX],
-    [placementOffsetPercY, placementOffsetPixelsY]
-  ] = parseMultiUnitPlacement(`(${scrollOptions.scrollableOffset?.[0] ?? '0px'}, ${scrollOptions.scrollableOffset?.[1] ?? '0px'})`);
+  const {
+    x: {percentage: placementOffsetPercX, pixels: placementOffsetPixelsX},
+    y: {percentage: placementOffsetPercY, pixels: placementOffsetPixelsY}
+   } = parseMultiUnitPlacement(`(${scrollOptions.scrollableOffset?.[0] ?? '0px'}, ${scrollOptions.scrollableOffset?.[1] ?? '0px'})`);
 
   const selfRect = scrollable.getBoundingClientRect();
   const targetRect = target!.getBoundingClientRect();

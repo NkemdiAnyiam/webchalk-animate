@@ -299,8 +299,8 @@ export class WebchalkConnectorElement extends HTMLElement {
   private mask: SVGMaskElement;
   get pathElement(): Readonly<SVGPathElement> { return this.mainPath; }
 
-  private pointAComputed: [elemA: DOMElement, xPlacement: ParsedMultiUnitPlacement, yPlacement: ParsedMultiUnitPlacement] | null = null;
-  private pointBComputed: [elemB: DOMElement, xPlacement: ParsedMultiUnitPlacement, yPlacement: ParsedMultiUnitPlacement] | null = null;
+  private pointAComputed: {elem: DOMElement, placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement}} | null = null;
+  private pointBComputed: {elem: DOMElement, placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement}} | null = null;
   private pointA: ConnectorPoint | null = null;
   private pointB: ConnectorPoint | null = null;
   private _pathLength = 0;
@@ -465,10 +465,10 @@ export class WebchalkConnectorElement extends HTMLElement {
       perpUnitVector.y = (by - ay === 0) ? 1 : (bx - ax === 0) ? 0 : perpSlope / magnitude;
 
       const {crosswise = '0%', lengthwise = '50%', mirrored} = curve;
-      const [
-        [lengthwiseScalar, lengthwiseOffset],
-        [crosswiseScalar, crosswiseOffset]
-      ] = parseMultiUnitPlacement(`(${lengthwise}, ${crosswise})`);
+      const {
+        x: {percentage: lengthwiseScalar, pixels: lengthwiseOffset},
+        y: {percentage: crosswiseScalar, pixels: crosswiseOffset}
+       } = parseMultiUnitPlacement(`(${lengthwise}, ${crosswise})`);
 
       // compute curve anchor lengthwise displacement
       const lengthwiseX = ax + (
@@ -663,11 +663,11 @@ export class WebchalkConnectorElement extends HTMLElement {
 
     if (A) {
       this.pointA = [...A] as [DOMElement, MultiUnitOrderedPairString]; // we already know A[0] must be a valid element by here
-      this.pointAComputed = [A[0] as DOMElement, ...parseMultiUnitPlacement(A[1])];
+      this.pointAComputed = {elem: A[0] as DOMElement, placement: {...parseMultiUnitPlacement(A[1])}};
     }
     if (B) {
       this.pointB = [...B] as [DOMElement, MultiUnitOrderedPairString];
-      this.pointBComputed = [B[0] as DOMElement, ...parseMultiUnitPlacement(B[1])];
+      this.pointBComputed = {elem: B[0] as DOMElement, placement: {...parseMultiUnitPlacement(B[1])}};
     }
 
     const {updateNow = true} = options;
@@ -711,7 +711,7 @@ export class WebchalkConnectorElement extends HTMLElement {
       this.pauseAutoRedraw();
       return;
     }
-    if (!pointA || !pointB || !pointA[0].isConnected || !pointB[0].isConnected) {
+    if (!pointA || !pointB || !pointA.elem.isConnected || !pointB.elem.isConnected) {
       this.setPathCoordinates({ax: 0, ay: 0, bx: 0, by: 0}, {});
       return;
     }
@@ -739,15 +739,21 @@ export class WebchalkConnectorElement extends HTMLElement {
     // Elements are forcefully unhidden using override to allow access to bounding box.
     // The override class is appended without classList.add() so that multiple applications
     // of the class do not interfere with each other upon removal.
-    const {left: aLeft, right: aRight, top: aTop, bottom: aBottom} = getBoundingClientRectOfHidden(pointA[0]);
-    const {left: bLeft, right: bRight, top: bTop, bottom: bBottom} = getBoundingClientRectOfHidden(pointB[0]);
+    const {left: aLeft, right: aRight, top: aTop, bottom: aBottom} = getBoundingClientRectOfHidden(pointA.elem);
+    const {left: bLeft, right: bRight, top: bTop, bottom: bBottom} = getBoundingClientRectOfHidden(pointB.elem);
 
     // Change x and y coords of our <svg>'s nested <path> based on the bounding boxes of the A and B reference elements.
     // The offset with respect to the reference elements' lefts and tops is calculated using linear interpolation.
-    const  ax = (1 - pointA[1][0]) * aLeft + (pointA[1][0]) * aRight  + pointA[1][1] + connectorLeftOffset;
-    const  ay = (1 - pointA[2][0]) * aTop  + (pointA[2][0]) * aBottom + pointA[2][1] + connectorTopOffset;
-    const  bx = (1 - pointB[1][0]) * bLeft + (pointB[1][0]) * bRight  + pointB[1][1] + connectorLeftOffset;
-    const  by = (1 - pointB[2][0]) * bTop  + (pointB[2][0]) * bBottom + pointB[2][1] + connectorTopOffset;
+    const {
+      placement: {x: {percentage: axPercentage, pixels: axPixels}, y: {percentage: ayPercentage, pixels: ayPixels}}
+    } = pointA;
+    const {
+      placement: {x: {percentage: bxPercentage, pixels: bxPixels}, y: {percentage: byPercentage, pixels: byPixels}}
+    } = pointB;
+    const  ax = (1 - axPercentage) * aLeft + (axPercentage) * aRight  + axPixels + connectorLeftOffset;
+    const  ay = (1 - ayPercentage) * aTop  + (ayPercentage) * aBottom + ayPixels + connectorTopOffset;
+    const  bx = (1 - bxPercentage) * bLeft + (bxPercentage) * bRight  + bxPixels + connectorLeftOffset;
+    const  by = (1 - byPercentage) * bTop  + (byPercentage) * bBottom + byPixels + connectorTopOffset;
 
     let changedX = false;
     let changedY = false;

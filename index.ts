@@ -30,7 +30,8 @@ const conn = drawConnector([redSquare, '(center, middle)'], [blueCircle, '(cente
   markers: {
     A: {},
     B: {}
-  }
+  },
+  curve: {crosswise: '100%'}
 });
 // const conn = document.querySelector('.connector');
 // setTimeout(() => {conn.removeEndpoints('A')}, 1000);
