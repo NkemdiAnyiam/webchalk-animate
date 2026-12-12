@@ -1,6 +1,6 @@
 import { CustomErrorClasses } from "../../5_utils/errors";
 import { equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPlacement } from "../../5_utils/helpers";
-import { DOMElement, MultiUnitOrderedPairString, ParsedMultiUnitPlacement } from "../../5_utils/interfaces";
+import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement } from "../../5_utils/interfaces";
 import { shadowStyleSheet } from "../../styles/shadowStyleSheet";
 import { ShapeFactoryFunctions } from "../ShapeFactoryFunctions";
 
@@ -40,6 +40,7 @@ export type DrawConnectorConfig = {
    * ```
    */
   domLocation: [where: 'before' | 'after' | 'first-child' | 'last-child', element: Element | null | undefined] | null;
+
   /**
    * If `true`, the endpoints of the connector will continuously update to match any positional changes in the target elements.
    * @remarks
@@ -52,14 +53,17 @@ export type DrawConnectorConfig = {
    * ```
    */
   autoRedrawEnabled: boolean;
+
   /**
    * An array of CSS classes that will be added to the connector's HTML class attribute.
    */
   cssClasses: string[];
+
   /**
    * An id that will be applied to the connectors HTML id attribute.
    */
   cssId: string;
+
   /**
    * An object for adding a marker shape at the connector's points.
    */
@@ -74,6 +78,36 @@ export type DrawConnectorConfig = {
      * If `null` is provided instead of an object, the marker is removed.
      */
     B?: ConnectorMarkerDimensions | null;
+  }
+
+  /**
+   * An object for adding a curve to the connector.
+   */
+  curve: {
+    /**
+     * A string indicating the displacement of the curve's anchor point along the length of the connector.
+     * @defaultValue
+     * ```ts
+     * '50%'
+     * ```
+     */
+    lengthwise?: MultiUnitPlacementX;
+    /**
+     * A string indicating the displacement of the curve's anchor point perpendicular to the connector.
+     * @defaultValue
+     * ```ts
+     * '0%'
+     * ```
+     */
+    crosswise?: Exclude<MultiUnitPlacementY, CssYAlignment>;
+    /**
+     * If `true`, the curve will be flipped across the connector.
+     * @defaultValue
+     * ```ts
+     * false
+     * ```
+     */
+    mirrored?: boolean;
   }
 };
 
@@ -203,6 +237,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   /** @see {@link ShapeFactoryFunctions.drawConnector} */
   static create<T extends Parameters<ShapeFactoryFunctions_Connector['drawConnector']>>(pointA: T[0], pointB: T[1], config: T[2] = {}): WebchalkConnectorElement {
     const newConnector = new WebchalkConnectorElement();
+    newConnector.curve = config.curve;
     newConnector.setPoints({A: pointA, B: pointB});
 
     // handle config
@@ -261,6 +296,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   private markersPath: SVGPathElement;
   private maskPath: SVGPathElement;
   private gBody: SVGGElement;
+  private mask: SVGMaskElement;
   get pathElement(): Readonly<SVGPathElement> { return this.mainPath; }
 
   private pointAComputed: [elemA: DOMElement, xPlacement: ParsedMultiUnitPlacement, yPlacement: ParsedMultiUnitPlacement] | null = null;
@@ -269,6 +305,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   private pointB: ConnectorPoint | null = null;
   private _pathLength = 0;
   get pathLength() { return this._pathLength; }
+  curve?: DrawConnectorConfig['curve'];
   get autoRedrawEnabled(): boolean {
     const attrVal = this.getAttribute('tracking-disabled');
     return (attrVal === null) || attrVal !== 'false';
@@ -283,35 +320,25 @@ export class WebchalkConnectorElement extends HTMLElement {
   get pathCoords() {
     const coords = this.mainPath
       .getAttribute('d')!
-      .match(/M (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) Q -?\d+(?:\.\d+)? -?\d+(?:\.\d+)? (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
+      .match(/M (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (?:(?:Q -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?)|(?:L)) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
     ;
 
     return {ax: Number(coords[1]), ay: Number(coords[2]), bx: Number(coords[3]), by: Number(coords[4])};
   }
+
   get pathCurve() {
     const coords = this.mainPath
       .getAttribute('d')!
-      .match(/Q (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) L (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
+      .match(/Q (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
     ;
 
-    return {ax: Number(coords[1]), ay: Number(coords[2]), bx: Number(coords[3]), by: Number(coords[4])};
+    return {px: Number(coords[1]), py: Number(coords[2])};
   }
+
   get ax(): number { return this.pathCoords.ax; }
   get ay(): number { return this.pathCoords.ay; }
   get bx(): number { return this.pathCoords.bx; }
   get by(): number { return this.pathCoords.by; }
-
-  private setPathCoordinates(newCoords: {ax: number; ay: number; bx: number; by: number;}) {
-    const { ax, ay, bx, by } = newCoords;
-    const newD = `M ${ax} ${ay} Q ${(bx + ax) / 2} ${(by + ay) / 2} ${bx} ${by}`;
-    this.mainPath.setAttribute('d', newD);
-    this.markersPath.setAttribute('d', newD);
-    this.maskPath.setAttribute('d', newD);
-  }
-
-  getBoundingClientRect() {
-    return this.gBody.getBoundingClientRect();
-  }
   
   constructor() {
     super();
@@ -353,7 +380,7 @@ export class WebchalkConnectorElement extends HTMLElement {
 
       <svg class="connector__svg">
         <g class="connector__g-body">
-          <mask id="${maskId}" maskUnits="objectBoundingBox">
+          <mask id="${maskId}" maskUnits="userSpaceOnUse">
             <g class="connector__mask-group">
               <marker id="${markerIdPrefix}-a--mask" class="connector__marker connector__marker--mask" orient="auto-start-reverse"></marker>
               <marker id="${markerIdPrefix}-b--mask" class="connector__marker connector__marker--mask" orient="auto"></marker>
@@ -384,6 +411,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     this.mainPath = this.gBody.querySelector('.connector__path--layer') as SVGPathElement;
     this.markersPath = this.gBody.querySelector('.connector__path--markers-guide') as SVGPathElement;
     this.maskPath = this.gBody.querySelector('.connector__path--mask') as SVGPathElement;
+    this.mask = this.gBody.querySelector('mask') as SVGMaskElement;
 
     this.setMarkers({
       ...(this.usesMarkerA ? {A: {}} : {}),
@@ -412,6 +440,58 @@ export class WebchalkConnectorElement extends HTMLElement {
 
   private disconnectedCallback() {
     this.pauseAutoRedraw();
+  }
+
+  private setPathCoordinates(newCoords: {ax: number; ay: number; bx: number; by: number;}, curve?: DrawConnectorConfig['curve']) {
+    const newD = this.computePathD(newCoords, curve);
+
+    this.mainPath.setAttribute('d', newD);
+    this.markersPath.setAttribute('d', newD);
+    this.maskPath.setAttribute('d', newD);
+  }
+
+  private computePathD(newCoords: {ax: number; ay: number; bx: number; by: number;}, curve?: DrawConnectorConfig['curve']) {
+    const { ax, ay, bx, by } = newCoords;
+
+    if (!curve) {
+      return`M ${ax} ${ay} Q ${ax} ${ay} ${bx} ${by}`;
+    }
+    else {
+      // compute perpendicular unit vector
+      const perpUnitVector = {x: NaN, y: NaN};
+      const perpSlope = (bx - ax === 0) ? Infinity : -1 / ((by - ay) / (bx - ax));
+      const magnitude = (perpSlope === 0 || perpSlope === Infinity) ? 1 : Math.sqrt(1 + Math.pow(perpSlope, 2));
+      perpUnitVector.x = (bx - ax === 0) ? 1 : 1 / magnitude;
+      perpUnitVector.y = (by - ay === 0) ? 1 : (bx - ax === 0) ? 0 : perpSlope / magnitude;
+
+      const {crosswise = '0%', lengthwise = '50%', mirrored} = curve;
+      const [
+        [lengthwiseScalar, lengthwiseOffset],
+        [crosswiseScalar, crosswiseOffset]
+      ] = parseMultiUnitPlacement(`(${lengthwise}, ${crosswise})`);
+
+      // compute curve anchor lengthwise displacement
+      const lengthwiseX = ax + (
+        this.pathLength === 0 
+          ? 0 
+          : lengthwiseScalar * (bx - ax) + lengthwiseOffset * Math.abs((bx - ax) / this.pathLength)
+      );
+      const lengthwiseY = ay + (
+        this.pathLength === 0
+          ? 0
+          : lengthwiseScalar * (by - ay) + lengthwiseOffset * Math.abs((by - ay) / this.pathLength)
+      );
+
+      // compute and combine anchor crosswise displacement
+      const qx = lengthwiseX + ((perpUnitVector.x * (this.pathLength * crosswiseScalar + crosswiseOffset))) * (mirrored ? -1 : 1);
+      const qy = lengthwiseY + ((perpUnitVector.y * (this.pathLength * crosswiseScalar + crosswiseOffset))) * (mirrored ? -1 : 1);
+
+      return `M ${ax} ${ay} Q ${qx} ${qy} ${bx} ${by}`;
+    }
+  }
+
+  getBoundingClientRect() {
+    return this.gBody.getBoundingClientRect();
   }
 
   /**
@@ -632,8 +712,7 @@ export class WebchalkConnectorElement extends HTMLElement {
       return;
     }
     if (!pointA || !pointB || !pointA[0].isConnected || !pointB[0].isConnected) {
-      // this.ax = this.ay = this.bx = this.by = 0;
-      this.setPathCoordinates({ax: 0, ay: 0, bx: 0, by: 0});
+      this.setPathCoordinates({ax: 0, ay: 0, bx: 0, by: 0}, {});
       return;
     }
 
@@ -669,18 +748,40 @@ export class WebchalkConnectorElement extends HTMLElement {
     const  ay = (1 - pointA[2][0]) * aTop  + (pointA[2][0]) * aBottom + pointA[2][1] + connectorTopOffset;
     const  bx = (1 - pointB[1][0]) * bLeft + (pointB[1][0]) * bRight  + pointB[1][1] + connectorLeftOffset;
     const  by = (1 - pointB[2][0]) * bTop  + (pointB[2][0]) * bBottom + pointB[2][1] + connectorTopOffset;
+
     let changedX = false;
     let changedY = false;
-    if (!equalWithinTol(ax, this.ax) || !equalWithinTol(bx, this.bx)) {
+    const { ax: axOld, bx: bxOld, ay: ayOld, by: byOld } = this.pathCoords;
+    if (!equalWithinTol(ax, axOld) || !equalWithinTol(bx, bxOld)) {
       changedX = true;
     }
-    if (!equalWithinTol(ay, this.ay) || !equalWithinTol(by, this.by)) {
+    if (!equalWithinTol(ay, ayOld) || !equalWithinTol(by, byOld)) {
       changedY = true;
     }
 
     if (changedX || changedY) {
-      this.setPathCoordinates({ax, ay, bx, by});
+      // update path
+      this.setPathCoordinates({ax, ay, bx, by}, this.curve);
       this._pathLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
+
+      // update mask bounds
+      const buffer = ((Number(this.getAttribute('stroke-width')) || 1) / 2) + 10; // 10px padding
+      const {px, py} = this.pathCurve;
+
+      if (changedX) {
+        const minX = Math.min(ax, bx, px) - buffer;
+        const maxX = Math.max(ax, bx, px) + buffer;
+        const width = maxX - minX;
+        this.mask.width.baseVal.valueAsString = `${width}`;
+        this.mask.x.baseVal.valueAsString = `${minX}`;
+      }
+      if (changedY) {
+        const minY = Math.min(ay, by, py) - buffer;
+        const maxY = Math.max(ay, by, py) + buffer;
+        const height = maxY - minY;
+        this.mask.height.baseVal.valueAsString = `${height}`;
+        this.mask.y.baseVal.valueAsString = `${minY}`;
+      }
     }
   }
 
