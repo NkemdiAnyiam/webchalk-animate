@@ -761,8 +761,8 @@ export class WebchalkConnectorElement extends HTMLElement {
 
     if (changedX || changedY) {
       // update path
-      this.setPathCoordinates({ax, ay, bx, by}, this.curve);
       this._pathLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
+      this.setPathCoordinates({ax, ay, bx, by}, this.curve);
 
       // update mask bounds
       const buffer = ((Number(this.getAttribute('stroke-width')) || 1) / 2) + 10; // 10px padding
