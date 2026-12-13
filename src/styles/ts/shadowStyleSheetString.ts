@@ -1835,26 +1835,34 @@ code {
   visibility: initial;
 }
 
-.connector__mask-group {
-  stroke: white !important;
-  fill: white !important;
+.connector__markers-group {
+  pointer-events: none;
 }
 
-.connector__line {
+.connector__path {
   fill: none;
 }
-
-.connector__line--mask {
+.connector__path--mask {
+  stroke: white !important;
+  fill: white !important;
   stroke-dashoffset: 0 !important;
 }
-
-.connector__line--layer {
+.connector__path--layer {
   stroke-dasharray: 1 !important;
+}
+.connector__path--markers-guide {
+  stroke-dashoffset: 1 !important;
+  stroke: transparent !important;
+  fill: transparent !important;
 }
 
 .connector__marker {
   display: none;
   stroke: none;
+}
+.connector__marker--mask {
+  stroke: black !important;
+  fill: black !important;
 }
 
 /*# sourceMappingURL=main.css.map */

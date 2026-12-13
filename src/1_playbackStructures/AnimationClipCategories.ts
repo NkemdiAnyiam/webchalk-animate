@@ -1056,10 +1056,10 @@ export interface ConnectorEntranceClipModifiers extends AnimClipModifiers, Pick<
 export class ConnectorEntranceClip<TPresetEffectDefinition extends PresetEffectDefinition<ConnectorEntranceClip, ConnectorEntranceClipConfig> = PresetEffectDefinition> extends AnimClip<TPresetEffectDefinition, ConnectorEntranceClipConfig> {
   protected get category(): 'Connector Entrance' { return 'Connector Entrance'; }
   readonly domElem: WebchalkConnectorElement;
-  protected prevPointA?: [elemA: Element, placement: MultiUnitOrderedPairString] | null;
-  protected prevPointB?: [elemB: Element, placement: MultiUnitOrderedPairString] | null;
-  protected newPointA?: [elemA: Element, placement: MultiUnitOrderedPairString];
-  protected newPointB?: [elemB: Element, placement: MultiUnitOrderedPairString];
+  protected prevPointA?: [elemA: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
+  protected prevPointB?: [elemB: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
+  protected newPointA?: [elemA: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'];
+  protected newPointB?: [elemB: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'];
 
   protected prevConnectorConfig: Pick<DrawConnectorConfig, 'autoRedrawEnabled'> = {} as Pick<DrawConnectorConfig, 'autoRedrawEnabled'>;
 
@@ -1394,8 +1394,8 @@ export interface ConnectorExitClipConfig extends AnimClipConfig {
 export class ConnectorExitClip<TPresetEffectDefinition extends PresetEffectDefinition<ConnectorExitClip, ConnectorExitClipConfig> = PresetEffectDefinition> extends AnimClip<TPresetEffectDefinition, ConnectorExitClipConfig> {
   protected get category(): 'Connector Exit' { return 'Connector Exit'; }
   readonly domElem: WebchalkConnectorElement;
-  protected prevPointA?: [elemA: Element, placement: MultiUnitOrderedPairString] | null;
-  protected prevPointB?: [elemB: Element, placement: MultiUnitOrderedPairString] | null;
+  protected prevPointA?: [elemA: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
+  protected prevPointB?: [elemB: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
   
   protected prevConnectorConfig: Pick<DrawConnectorConfig, 'autoRedrawEnabled'> = {} as Pick<DrawConnectorConfig, 'autoRedrawEnabled'>;
 
