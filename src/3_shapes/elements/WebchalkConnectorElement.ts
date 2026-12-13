@@ -1,6 +1,6 @@
 import { CustomErrorClasses } from "../../5_utils/errors";
-import { computeUnitVector, equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPlacement } from "../../5_utils/helpers";
-import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement } from "../../5_utils/interfaces";
+import { computePerpendicularUnitVector, computeUnitVector, equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPlacement } from "../../5_utils/helpers";
+import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement, percentage, pixels } from "../../5_utils/interfaces";
 import { shadowStyleSheet } from "../../styles/shadowStyleSheet";
 import { ShapeFactoryFunctions } from "../ShapeFactoryFunctions";
 
@@ -78,7 +78,7 @@ export type DrawConnectorConfig = {
      * If `null` is provided instead of an object, the marker is removed.
      */
     B?: ConnectorMarkerDimensions | null;
-  }
+  };
 
   /**
    * An object for adding a curve to the connector.
@@ -86,6 +86,13 @@ export type DrawConnectorConfig = {
   curve: {
     /**
      * A string indicating the displacement of the curve's anchor point along the length of the connector.
+     * Acceptable formats:
+     *  * {@link percentage} (such as `"50%"`).
+     *  * {@link pixels} (such as `"12px"`).
+     *  * {@link CssXAlignment} (such as `"center"` (which is equivalent to `"50%"`) and `"left"` (which is equivalent to `"0%"`)).
+     *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"` and `"30px - 20%"`).
+     *  * {@link CssXAlignment} (+|-) ({@link pixels}|{@link percentage}) (such as `"left + 50%"` and `"center - 12px"`).
+     * 
      * @defaultValue
      * ```ts
      * '50%'
@@ -94,6 +101,11 @@ export type DrawConnectorConfig = {
     lengthwise?: MultiUnitPlacementX;
     /**
      * A string indicating the displacement of the curve's anchor point perpendicular to the connector.
+     * Acceptable formats:
+     *  * {@link percentage} (such as "50%").
+     *  * {@link pixels} (such as "12px").
+     *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as "50% - 12px" and "30px - 20%").
+     * 
      * @defaultValue
      * ```ts
      * '0%'
@@ -108,7 +120,17 @@ export type DrawConnectorConfig = {
      * ```
      */
     mirrored?: boolean;
-  }
+  };
+
+  /**
+   * A string indicating the perpendicular displacement of the connector.
+   * For example, if the connector happens to be a vertical line, the offset will move the connector horizontally.
+   * Acceptable formats:
+   *  * {@link percentage} (such as "50%").
+   *  * {@link pixels} (such as "12px").
+   *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as "50% - 12px" and "30px - 20%").
+   */
+  offset: Exclude<MultiUnitPlacementY, CssYAlignment>;
 };
 
 /**
@@ -243,6 +265,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   static create<T extends Parameters<ShapeFactoryFunctions_Connector['drawConnector']>>(pointA: T[0], pointB: T[1], config: T[2] = {}): WebchalkConnectorElement {
     const newConnector = new WebchalkConnectorElement();
     newConnector.curve = config.curve;
+    newConnector.offset = config.offset;
     newConnector.setPoints({A: pointA, B: pointB});
 
     // handle config
@@ -310,7 +333,8 @@ export class WebchalkConnectorElement extends HTMLElement {
   private pointB: ConnectorPoint | null = null;
   private _pathLength = 0;
   get pathLength() { return this._pathLength; }
-  curve?: DrawConnectorConfig['curve'];
+  private curve?: DrawConnectorConfig['curve'];
+  private offset?: Exclude<MultiUnitPlacementY, CssYAlignment>;
   get autoRedrawEnabled(): boolean {
     const attrVal = this.getAttribute('tracking-disabled');
     return (attrVal === null) || attrVal !== 'false';
@@ -462,12 +486,7 @@ export class WebchalkConnectorElement extends HTMLElement {
       return `M ${ax} ${ay} Q ${ax} ${ay} ${bx} ${by}`;
     }
     else {
-      // compute perpendicular unit vector
-      const perpUnitVector = {x: NaN, y: NaN};
-      const perpSlope = (bx - ax === 0) ? Infinity : -1 / ((by - ay) / (bx - ax));
-      const magnitude = (perpSlope === 0 || perpSlope === Infinity) ? 1 : Math.sqrt(1 + Math.pow(perpSlope, 2));
-      perpUnitVector.x = (bx - ax === 0) ? 1 : 1 / magnitude;
-      perpUnitVector.y = (by - ay === 0) ? 1 : (bx - ax === 0) ? 0 : perpSlope / magnitude;
+      const perpUnitVector = computePerpendicularUnitVector({x: ax, y: ay}, {x: bx, y: by});
 
       const {crosswise = '0%', lengthwise = '50%', mirrored} = curve;
       const {
@@ -802,17 +821,19 @@ export class WebchalkConnectorElement extends HTMLElement {
       }
     }
     
-    // // compute perpendicular unit vector
-    // const perpUnitVector = {x: NaN, y: NaN};
-    // const perpSlope = (bx - ax === 0) ? Infinity : -1 / ((by - ay) / (bx - ax));
-    // const magnitude = (perpSlope === 0 || perpSlope === Infinity) ? 1 : Math.sqrt(1 + Math.pow(perpSlope, 2));
-    // perpUnitVector.x = (bx - ax === 0) ? 1 : 1 / magnitude;
-    // perpUnitVector.y = (by - ay === 0) ? 1 : (bx - ax === 0) ? 0 : perpSlope / magnitude;
-    
-    // ax += perpUnitVector.x * 20 * (this.curve?.mirrored ? -1 : 1);
-    // bx += perpUnitVector.x * 20 * (this.curve?.mirrored ? -1 : 1);
-    // ay += perpUnitVector.y * 20 * (this.curve?.mirrored ? -1 : 1);
-    // by += perpUnitVector.y * 20 * (this.curve?.mirrored ? -1 : 1);
+    if (this.offset) {
+      const perpUnitVector = computePerpendicularUnitVector({x: ax, y: ay}, {x: bx, y: by});
+      const pathLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
+
+      const {
+        y: {percentage: crosswiseScalar, pixels: crosswiseOffset}
+      } = parseMultiUnitPlacement(`(0%, ${this.offset})`);
+      
+      ax += perpUnitVector.x * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);
+      bx += perpUnitVector.x * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);
+      ay += perpUnitVector.y * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);
+      by += perpUnitVector.y * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);
+    }
 
     let changedX = false;
     let changedY = false;
