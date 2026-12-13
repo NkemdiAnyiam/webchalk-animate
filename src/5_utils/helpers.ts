@@ -1199,17 +1199,10 @@ export function repositionPopover(element: HTMLElement | null) {
 }
 
 export function computePerpendicularUnitVector(p1: {x: number; y: number}, p2: {x: number, y: number;}) {
-  // compute perpendicular unit vector
   const {x: x1, y: y1} = p1;
   const {x: x2, y: y2} = p2;
 
-  const perpSlope = (x2 - x1 === 0) ? Infinity : -1 / ((y2 - y1) / (x2 - x1));
-  const magnitude = (perpSlope === 0 || perpSlope === Infinity) ? 1 : Math.sqrt(1 + Math.pow(perpSlope, 2));
-
-  return {
-    x: (x2 - x1 === 0) ? 1 : 1 / magnitude,
-    y: (y2 - y1 === 0) ? 1 : (x2 - x1 === 0) ? 0 : perpSlope / magnitude
-  };
+  return computeUnitVector({x: y1, y: -x1}, {x: y2, y: -x2}); // negating x ensures that the curve will start 90deg CW
 }
 
 export function computeUnitVector(p1: {x: number; y: number}, p2: {x: number, y: number;}) {

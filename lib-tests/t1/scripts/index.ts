@@ -28,10 +28,10 @@ webchalk.newSequence([
 ]).finish();
 
 const conn1 = drawConnector([circleGreen, 'closest-circumference'], [circleBlue, 'closest-circumference'],
-  {markers: {B: {}}, curve: {crosswise: '30%'}}
+  {markers: {B: {}}, curve: {crosswise: '30%'}, offset: '20px'}
 );
 const conn2 = drawConnector([circleBlue, 'closest-circumference'], [circleGreen, 'closest-circumference'],
-  {markers: {B: {}}, curve: {crosswise: '30%', mirrored: true}}
+  {markers: {B: {}}, curve: {crosswise: '30%'}, offset: '20px'}
 );
 webchalk.newSequence([
   ConnectorEntrance(conn2, '~trace', ['from-A'], {hideNowType: 'display-none', delay: 250}),
