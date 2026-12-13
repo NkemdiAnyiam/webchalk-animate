@@ -1,6 +1,6 @@
 {
   "name": "webchalk-animate",
-  "version": "0.35.1",
+  "version": "0.36.0",
   "description": "Web animation framework built for creating interactive animated visualizations.",
   "repository": {
     "type": "git",
