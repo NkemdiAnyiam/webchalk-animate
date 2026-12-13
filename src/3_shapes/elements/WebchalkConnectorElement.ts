@@ -1,5 +1,5 @@
 import { CustomErrorClasses } from "../../5_utils/errors";
-import { equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPlacement } from "../../5_utils/helpers";
+import { computeUnitVector, equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPlacement } from "../../5_utils/helpers";
 import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement } from "../../5_utils/interfaces";
 import { shadowStyleSheet } from "../../styles/shadowStyleSheet";
 import { ShapeFactoryFunctions } from "../ShapeFactoryFunctions";
@@ -209,25 +209,30 @@ export interface ShapeFactoryFunctions_Connector {
 /**
  * A tuple representing an endpoint for a {@link WebchalkConnectorElement}. Returned by {@link WebchalkConnectorElement.getPoints}
  *  * The first entry is the element that will be pointed at.
- *  * The second entry is a string ({@link MultiUnitOrderedPairString}) representing the offset of the point with respect to the element.
+ *  * The second entry is a string ({@link MultiUnitOrderedPairString} or `"closest-circumference"`) representing the offset of the point with respect to the element.
  * 
  * @see {@link WebchalkConnectorElement.getPoints}
  * 
  * @category Subtypes
  */
-export type ConnectorPoint = [element: DOMElement, placement: MultiUnitOrderedPairString];
+export type ConnectorPoint = [element: DOMElement, placement: MultiUnitOrderedPairString | 'closest-circumference'];
 
 /**
  * A tuple representing an endpoint for a {@link WebchalkConnectorElement}. Used in {@link ShapeFactoryFunctions.drawConnector}.
  *  * The first entry of the tuple is the element that will be pointed at.
- *  * The second entry of the tuple is a string ({@link MultiUnitOrderedPairString})
+ *  * The second entry of the tuple is a string ({@link MultiUnitOrderedPairString} or `"closest-circumference"`)
  * representing the offset of the point with respect to the element.
  * 
  * @see {@link ShapeFactoryFunctions.drawConnector}
  * 
  * @category Subtypes
  */
-export type ConnectorPointArg = [element: Element | null | undefined, placement: MultiUnitOrderedPairString];
+export type ConnectorPointArg = [element: Element | null | undefined, placement: MultiUnitOrderedPairString | 'closest-circumference'];
+
+type ComputedConnectorPoint = {
+  elem: DOMElement;
+  placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement} | 'closest-circumference';
+};
 
 export class WebchalkConnectorElement extends HTMLElement {
   /**@internal*/ static addToCustomElementRegistry() { customElements.define('webchalk-connector', WebchalkConnectorElement); }
@@ -299,8 +304,8 @@ export class WebchalkConnectorElement extends HTMLElement {
   private mask: SVGMaskElement;
   get pathElement(): Readonly<SVGPathElement> { return this.mainPath; }
 
-  private pointAComputed: {elem: DOMElement, placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement}} | null = null;
-  private pointBComputed: {elem: DOMElement, placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement}} | null = null;
+  private pointAComputed: ComputedConnectorPoint | null = null;
+  private pointBComputed: ComputedConnectorPoint | null = null;
   private pointA: ConnectorPoint | null = null;
   private pointB: ConnectorPoint | null = null;
   private _pathLength = 0;
@@ -663,11 +668,11 @@ export class WebchalkConnectorElement extends HTMLElement {
 
     if (A) {
       this.pointA = [...A] as [DOMElement, MultiUnitOrderedPairString]; // we already know A[0] must be a valid element by here
-      this.pointAComputed = {elem: A[0] as DOMElement, placement: {...parseMultiUnitPlacement(A[1])}};
+      this.pointAComputed = {elem: A[0] as DOMElement, placement: A[1] === 'closest-circumference' ? A[1] : {...parseMultiUnitPlacement(A[1])}};
     }
     if (B) {
       this.pointB = [...B] as [DOMElement, MultiUnitOrderedPairString];
-      this.pointBComputed = {elem: B[0] as DOMElement, placement: {...parseMultiUnitPlacement(B[1])}};
+      this.pointBComputed = {elem: B[0] as DOMElement, placement: B[1] === 'closest-circumference' ? B[1] : {...parseMultiUnitPlacement(B[1])}};
     }
 
     const {updateNow = true} = options;
@@ -718,9 +723,9 @@ export class WebchalkConnectorElement extends HTMLElement {
 
     // To properly place the endpoints, we need the positions of their bounding boxes.
     
-    // Use offsetParent instead of direct parent to properly get nearest positioned ancestor
+    // Use offsetParent instead of direct parent to properly get nearest positioned ancestor.
     // If equal to <body> (which happens if there is no positioned ancestor), use <html> instead
-    // to account for special case where <body> is pushed away from the top-left of the viewport
+    // to account for special case where <body> is pushed away from the top-left of the viewport.
     const offsetParent = this.offsetParent === document.querySelector('body') ? document.documentElement : this.offsetParent;
 
     // if offsetParent is null, then the connector or an ancestor is invisible (so no point in updating)
@@ -739,21 +744,75 @@ export class WebchalkConnectorElement extends HTMLElement {
     // Elements are forcefully unhidden using override to allow access to bounding box.
     // The override class is appended without classList.add() so that multiple applications
     // of the class do not interfere with each other upon removal.
-    const {left: aLeft, right: aRight, top: aTop, bottom: aBottom} = getBoundingClientRectOfHidden(pointA.elem);
-    const {left: bLeft, right: bRight, top: bTop, bottom: bBottom} = getBoundingClientRectOfHidden(pointB.elem);
+    const boundingRectA = getBoundingClientRectOfHidden(pointA.elem);
+    const boundingRectB = getBoundingClientRectOfHidden(pointB.elem);
 
     // Change x and y coords of our <svg>'s nested <path> based on the bounding boxes of the A and B reference elements.
-    // The offset with respect to the reference elements' lefts and tops is calculated using linear interpolation.
-    const {
-      placement: {x: {percentage: axPercentage, pixels: axPixels}, y: {percentage: ayPercentage, pixels: ayPixels}}
-    } = pointA;
-    const {
-      placement: {x: {percentage: bxPercentage, pixels: bxPixels}, y: {percentage: byPercentage, pixels: byPixels}}
-    } = pointB;
-    const  ax = (1 - axPercentage) * aLeft + (axPercentage) * aRight  + axPixels + connectorLeftOffset;
-    const  ay = (1 - ayPercentage) * aTop  + (ayPercentage) * aBottom + ayPixels + connectorTopOffset;
-    const  bx = (1 - bxPercentage) * bLeft + (bxPercentage) * bRight  + bxPixels + connectorLeftOffset;
-    const  by = (1 - byPercentage) * bTop  + (byPercentage) * bBottom + byPixels + connectorTopOffset;
+    let ax = NaN, bx = NaN, ay = NaN, by = NaN;
+
+    const computeInterpolatedXY = (
+      placement: {x: ParsedMultiUnitPlacement; y: ParsedMultiUnitPlacement;},
+      boundingRect: DOMRect
+    ): [x: number, y: number] => {
+      
+      const {left, right, top, bottom} = boundingRect;
+
+      const {
+        x: {percentage: xPercentage, pixels: xPixels},
+        y: {percentage: yPercentage, pixels: yPixels}
+      } = placement;
+      const x = (1 - xPercentage) * left + (xPercentage) * right + xPixels + connectorLeftOffset;
+      const y = (1 - yPercentage) * top + (yPercentage) * bottom + yPixels + connectorTopOffset;
+
+      return [x, y];
+    }
+
+    if (typeof pointA.placement === 'object') {
+      [ax, ay] = computeInterpolatedXY(pointA.placement, boundingRectA);
+    }
+    if (typeof pointB.placement === 'object') {
+      [bx, by] = computeInterpolatedXY(pointB.placement, boundingRectB);
+    }
+    // If either of the points doesn't use parsed multi units, then at least one of them must be using the perimeter
+    if (isNaN(ax) || isNaN(bx)) {
+      const {width: aWidth, height: aHeight, left: aLeft, top: aTop} = boundingRectA;
+      const {width: bWidth, height: bHeight, left: bLeft, top: bTop} = boundingRectB;
+
+      const [aRefX, aRefY] = (isNaN(ax))
+        ? [(aWidth) / 2 + aLeft, (aHeight) / 2 + aTop] // absolute midpoint
+        : [ax, ay] // if available from standard interpolation
+      ;
+      const [bRefX, bRefY] = (typeof pointB.placement === 'string')
+        ? [(bWidth) / 2 + bLeft, (bHeight) / 2 + bTop]
+        : [bx, by]
+      ;
+
+      const unitVector = computeUnitVector({x: aRefX, y: aRefY}, {x: bRefX, y: bRefY});
+
+      if (isNaN(ax)) {
+        const aRadius = Math.max(aWidth, aHeight) / 2;
+        ax = aRefX + aRadius * unitVector.x;
+        ay = aRefY + aRadius * unitVector.y;
+      }
+
+      if (isNaN(bx)) {
+        const bRadius = Math.max(bWidth, bHeight) / 2;
+        bx = bRefX - bRadius * unitVector.x;
+        by = bRefY - bRadius * unitVector.y;
+      }
+    }
+    
+    // // compute perpendicular unit vector
+    // const perpUnitVector = {x: NaN, y: NaN};
+    // const perpSlope = (bx - ax === 0) ? Infinity : -1 / ((by - ay) / (bx - ax));
+    // const magnitude = (perpSlope === 0 || perpSlope === Infinity) ? 1 : Math.sqrt(1 + Math.pow(perpSlope, 2));
+    // perpUnitVector.x = (bx - ax === 0) ? 1 : 1 / magnitude;
+    // perpUnitVector.y = (by - ay === 0) ? 1 : (bx - ax === 0) ? 0 : perpSlope / magnitude;
+    
+    // ax += perpUnitVector.x * 20 * (this.curve?.mirrored ? -1 : 1);
+    // bx += perpUnitVector.x * 20 * (this.curve?.mirrored ? -1 : 1);
+    // ay += perpUnitVector.y * 20 * (this.curve?.mirrored ? -1 : 1);
+    // by += perpUnitVector.y * 20 * (this.curve?.mirrored ? -1 : 1);
 
     let changedX = false;
     let changedY = false;
