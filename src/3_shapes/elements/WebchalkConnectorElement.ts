@@ -791,14 +791,14 @@ export class WebchalkConnectorElement extends HTMLElement {
 
       if (isNaN(ax)) {
         const aRadius = Math.max(aWidth, aHeight) / 2;
-        ax = aRefX + aRadius * unitVector.x;
-        ay = aRefY + aRadius * unitVector.y;
+        ax = aRefX + aRadius * unitVector.x + connectorLeftOffset;
+        ay = aRefY + aRadius * unitVector.y + connectorTopOffset;
       }
 
       if (isNaN(bx)) {
         const bRadius = Math.max(bWidth, bHeight) / 2;
-        bx = bRefX - bRadius * unitVector.x;
-        by = bRefY - bRadius * unitVector.y;
+        bx = bRefX - bRadius * unitVector.x + connectorLeftOffset;
+        by = bRefY - bRadius * unitVector.y + connectorTopOffset;
       }
     }
     
