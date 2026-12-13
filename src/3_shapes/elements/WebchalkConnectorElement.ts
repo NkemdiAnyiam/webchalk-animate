@@ -798,11 +798,11 @@ export class WebchalkConnectorElement extends HTMLElement {
       const {width: bWidth, height: bHeight, left: bLeft, top: bTop} = boundingRectB;
 
       const [aRefX, aRefY] = (isNaN(ax))
-        ? [(aWidth) / 2 + aLeft, (aHeight) / 2 + aTop] // absolute midpoint
+        ? [aWidth / 2 + aLeft, aHeight / 2 + aTop] // absolute midpoint
         : [ax, ay] // if available from standard interpolation
       ;
       const [bRefX, bRefY] = (typeof pointB.placement === 'string')
-        ? [(bWidth) / 2 + bLeft, (bHeight) / 2 + bTop]
+        ? [bWidth / 2 + bLeft, bHeight / 2 + bTop]
         : [bx, by]
       ;
 
