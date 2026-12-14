@@ -1829,31 +1829,33 @@ code {
   pointer-events: all;
   visibility: hidden !important;
   overflow: visible !important;
+  fill: inherit;
 }
 
 .connector__g-body {
   visibility: initial;
 }
 
-.connector__markers-group {
+.connector__invisible-group {
   pointer-events: none;
 }
 
-.connector__path {
-  fill: none;
+.connector__markers-group {
+  fill: black;
 }
+
 .connector__path--mask {
   stroke: white !important;
-  fill: white !important;
+  fill: none !important;
   stroke-dashoffset: 0 !important;
-}
-.connector__path--layer {
-  stroke-dasharray: 1 !important;
 }
 .connector__path--markers-guide {
   stroke-dashoffset: 1 !important;
-  stroke: transparent !important;
-  fill: transparent !important;
+  stroke: none !important;
+}
+.connector__path--layer {
+  stroke-dasharray: 1 !important;
+  fill: none !important;
 }
 
 .connector__marker {
