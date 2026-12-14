@@ -271,14 +271,14 @@ export class WebchalkConnectorElement extends HTMLElement {
     // handle config
     const {
       autoRedrawEnabled = true,
-      cssClasses = [],
+      cssClasses,
       cssId,
       markers,
       domLocation = ['last-child', document.querySelector('.webchalk-assets-container')],
     } = config;
 
     newConnector.autoRedrawEnabled = autoRedrawEnabled;
-    newConnector.classList.add(...cssClasses);
+    if (cssClasses) { newConnector.classList.add(...cssClasses); }
     if (cssId) { newConnector.id = cssId; }
     if (markers) { newConnector.setMarkers(markers); }
 
