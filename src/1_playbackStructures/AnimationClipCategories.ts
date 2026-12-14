@@ -1238,13 +1238,13 @@ export class ConnectorEntranceClip<TPresetEffectDefinition extends PresetEffectD
       frags.tips = fragment([
         `Tip: Adding `, codeElTS(`"webchalk-display-none"`), ` to an element's CSS class list applies a `, codeElTS(`{display: none;}`), ` CSS style, which completely unrenders an element.`,
         ` When using `, codeElTS(`{hideNowType:}`), ` with `, codeElTS(`ConnectorEntrance()`), `, you may set the config option to `, codeElTS(`"display-none"`), `,`,
-        ` but behind the scenes, this just determines whether to adds the class `, codeElTS(`"webchalk-display-none"`), `.`
+        ` and behind the scenes, this just determines whether to add the class `, codeElTS(`"webchalk-display-none"`), `.`
       ])
       throw this.generateError(new CustomErrorClasses.InvalidEntranceAttempt(
         str + `${errorTip(
           `Tip: Adding "webchalk-display-none" to an element's CSS class list applies a {display: none;} CSS style, which completely unrenders an element.`
           + ` When using {hideNowType:} with ConnectorEntrance(), you may set the config option to "display-none",`
-          + ` but behind the scenes, this just determines whether to adds the class "webchalk-display-none".`
+          + ` and behind the scenes, this just determines whether to add the class "webchalk-display-none".`
         )}`),
         frags
       );
