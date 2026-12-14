@@ -27,11 +27,13 @@
   &--markers-guide {
     stroke-dashoffset: 1 !important;
     stroke: none !important;
+    pointer-events: painted; // prevents empty fill space from being picked up by mouse
   }
   
   &--layer {
     stroke-dasharray: 1 !important;
     fill: none !important;
+    pointer-events: painted;
   }
 }
 

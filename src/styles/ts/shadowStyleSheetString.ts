@@ -1852,10 +1852,12 @@ code {
 .connector__path--markers-guide {
   stroke-dashoffset: 1 !important;
   stroke: none !important;
+  pointer-events: painted;
 }
 .connector__path--layer {
   stroke-dasharray: 1 !important;
   fill: none !important;
+  pointer-events: painted;
 }
 
 .connector__marker {
