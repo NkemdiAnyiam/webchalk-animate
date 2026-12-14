@@ -1226,7 +1226,7 @@ export class ConnectorEntranceClip<TPresetEffectDefinition extends PresetEffectD
           + ` 3) Manually add "webchalk-display-none" to its CSS class list in the HTML.`;
         frags.description = fragment([
           codeElTS(`ConnectorEntrance()`), ` can only play on connectors that are already hidden, but this element was not hidden.`,
-          `To hide a connector element, you can do one of the following:`,
+          ` To hide a connector element, you can do one of the following:`,
           createOListEl([
             [`Use the `, codeElTS(`{hideNowType:}`), ` config option to immediately hide the element from the very start.`],
             [`Hide it with `, codeElTS(`ConnectorExit()`), ` before the `, codeElTS(`ConnectorEntrance()`), ` animation runs.`],
