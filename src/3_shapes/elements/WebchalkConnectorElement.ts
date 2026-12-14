@@ -14,7 +14,7 @@ hostStyleSheet.replaceSync(
     top: 0 !important;
     left: 0 !important;
     stroke: black;
-    fill: black;
+    fill: none;
     stroke-width: 3px;
     line-height: 0 !important;
     display: initial;
@@ -411,21 +411,24 @@ export class WebchalkConnectorElement extends HTMLElement {
         <g class="connector__g-body">
           <mask id="${maskId}" maskUnits="userSpaceOnUse">
             <g class="connector__mask-group">
-              <marker id="${markerIdPrefix}-a--mask" class="connector__marker connector__marker--mask" orient="auto-start-reverse"></marker>
-              <marker id="${markerIdPrefix}-b--mask" class="connector__marker connector__marker--mask" orient="auto"></marker>
+              <marker id="${markerIdPrefix}-a--mask" class="connector__marker connector__marker--mask" part="marker marker-a" orient="auto-start-reverse"></marker>
+              <marker id="${markerIdPrefix}-b--mask" class="connector__marker connector__marker--mask" part="marker marker-b" orient="auto"></marker>
 
               <path class="connector__path connector__path--mask" d="M 0 0 Q 0 0 0 0" />
             </g>
           </mask>
+
+          <g class="connector__invisible-group">
+            <path class="connector__path connector__path--markers-guide" d="M 0 0 Q 0 0 0 0" pathLength="1" />
+          </g>
 
           <g mask="url(#${maskId})" class="connector__layer-group">
             <path class="connector__path connector__path--layer" d="M 0 0 Q 0 0 0 0" pathLength="1" />
           </g>
 
           <g class="connector__markers-group">
-            <marker id="${markerIdPrefix}-a--layer" class="connector__marker" orient="auto-start-reverse"></marker>
-            <marker id="${markerIdPrefix}-b--layer" class="connector__marker" orient="auto"></marker>
-            <path class="connector__path connector__path--markers-guide" d="M 0 0 Q 0 0 0 0" pathLength="1" />
+            <marker id="${markerIdPrefix}-a--layer" class="connector__marker" part="marker marker-a" orient="auto-start-reverse"></marker>
+            <marker id="${markerIdPrefix}-b--layer" class="connector__marker" part="marker marker-b" orient="auto"></marker>
           </g>
         </g>
       </svg>
@@ -590,6 +593,7 @@ export class WebchalkConnectorElement extends HTMLElement {
         markerWidth="${markerWidth}" markerHeight="${markerHeight}"
         refX="${markerWidth}" refY="${markerHeight/2}" orient=${uCase === 'A' ? 'auto-start-reverse' : 'auto'}
         markerUnits="userSpaceOnUse"
+        part="marker marker-${lCase}"
       >
         <path d="" />
       </marker>
