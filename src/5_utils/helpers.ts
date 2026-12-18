@@ -501,7 +501,9 @@ export function getBoundingClientRectOfHidden(element: Element | null): DOMRect 
 
 /**
  * Accepts a string representing a DOM element and creates an actual {@link Element} that matches.
- * @param htmlString - string representing a DOM element
+ * @param htmlString - A string representing a DOM element.
+ * @param options - An options object containing configuration options.
+ * @param options.isSvg - Must be set to `true` whenever creating {@link SVGElement}s (such as `<rect>` or <`path`>).
  * @returns An HTML element that matches the provided {@link htmlString} argument.
  * 
  * @example
@@ -529,10 +531,19 @@ export function getBoundingClientRectOfHidden(element: Element | null): DOMRect 
  * </body>
  * ```
  */
-export function createElFromString<TElement = Element>(htmlString: string): TElement {
+export function createElFromString<TElement = Element>(htmlString: string, options: Partial<{isSvg: boolean}> = {}): TElement {
   const template = document.createElement('template');
-  template.innerHTML = htmlString;
-  const element = document.importNode(template.content, true).querySelector('*') as TElement;
+  let element: TElement;
+
+  if (options.isSvg) {
+    template.innerHTML = options.isSvg ? `<svg>${htmlString}</svg>` : htmlString;
+    element = document.importNode(template.content, true).querySelector('svg *') as TElement;
+  }
+  else {
+    template.innerHTML = htmlString;
+    element = document.importNode(template.content, true).querySelector('*') as TElement;
+  }
+
   return element;
 }
 
