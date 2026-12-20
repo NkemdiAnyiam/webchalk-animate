@@ -1,6 +1,6 @@
 import { CustomErrorClasses } from "../../5_utils/errors";
-import { computePerpendicularUnitVector, computeUnitVector, equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPlacement } from "../../5_utils/helpers";
-import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement, percentage, pixels } from "../../5_utils/interfaces";
+import { computePerpendicularUnitVector, computeUnitVector, createElFromString, equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPathPlacement, parseMultiUnitPlacement } from "../../5_utils/helpers";
+import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPathPlacement, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement, percentage, pixels } from "../../5_utils/interfaces";
 import { shadowStyleSheet } from "../../styles/shadowStyleSheet";
 import { ShapeFactoryFunctions } from "../ShapeFactoryFunctions";
 
@@ -256,6 +256,80 @@ type ComputedConnectorPoint = {
   placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement} | 'closest-circumference';
 };
 
+class ConnectorRefPointContainer {
+  private static staticId: number = 0;
+
+  readonly pathPointId: number;
+  readonly rectElem: SVGRectElement;
+
+  parentConnector?: WebchalkConnectorElement;
+
+  getX() { return this.rectElem!.x.baseVal.value; }
+  getY() { return this.rectElem!.y.baseVal.value; }
+
+  setX(val: number) { this.rectElem!.x.baseVal.value = val; }
+  setY(val: number) { this.rectElem!.y.baseVal.value = val; }
+
+  get lengthwisePerc() { return Number(this.rectElem!.dataset.lengthwisePerc); }
+  get lengthwisePx() { return Number(this.rectElem!.dataset.lengthwisePx); }
+  get crosswisePx() { return Number(this.rectElem!.dataset.crosswisePx); }
+
+  constructor(vals: {lengthwisePerc: number; lengthwisePx: number; crosswisePx: number;}) {
+    this.pathPointId = ConnectorRefPointContainer.staticId++;
+
+    const {lengthwisePerc, lengthwisePx, crosswisePx} = vals;
+
+    this.rectElem = createElFromString(`
+    <rect
+        data-lengthwise-perc="${lengthwisePerc}"
+        data-lengthwise-px="${lengthwisePx}"
+        data-crosswise-px="${crosswisePx}"
+        class="connector__ref-point"
+        id="connector__ref-point--${this.pathPointId}"
+      >
+      </rect>
+    `, {isSvg: true});
+
+    // Forces connector to update whenever a ref point's bounding box is queried to prevent
+    // stale bounding boxes (such as with jumped Motion()).
+    const ogGetBoundingClientRect = this.rectElem.getBoundingClientRect.bind(this.rectElem);
+    this.rectElem.getBoundingClientRect = (): DOMRect => {
+      if (this.parentConnector?.autoRedrawEnabled) { this.parentConnector.redraw(); }
+      return ogGetBoundingClientRect();
+    }
+  }
+
+  updateCoords() {
+    const pathElement = this.parentConnector!.pathElement;
+
+    const totalLength = pathElement.getTotalLength();
+    const lengthwiseDistance = totalLength * this.lengthwisePerc + this.lengthwisePx;
+    const domPoint = pathElement.getPointAtLength(lengthwiseDistance);
+
+    let deltaXCrosswise = 0;
+    let deltaYCrosswise = 0;
+
+    if (this.crosswisePx) {
+      const perpUnitVector = computePerpendicularUnitVector(
+        pathElement.getPointAtLength(lengthwiseDistance - 0.1),
+        pathElement.getPointAtLength(lengthwiseDistance + 0.1),
+      );
+  
+      deltaXCrosswise = perpUnitVector.x * this.crosswisePx;
+      deltaYCrosswise = perpUnitVector.y * this.crosswisePx;
+    }
+
+    this.setX(domPoint.x + deltaXCrosswise);
+    this.setY(domPoint.y + deltaYCrosswise);
+  }
+
+  remove() {
+    this.rectElem!.remove();
+    const selfIndex = this.parentConnector!.refPointContainers.findIndex(pathPoint => pathPoint.pathPointId === this.pathPointId);
+    if (selfIndex !== -1) { this.parentConnector!.refPointContainers.splice(selfIndex, 1); }
+  }
+}
+
 export class WebchalkConnectorElement extends HTMLElement {
   /**@internal*/ static addToCustomElementRegistry() { customElements.define('webchalk-connector', WebchalkConnectorElement); }
   private static staticId: number = 0;
@@ -364,6 +438,9 @@ export class WebchalkConnectorElement extends HTMLElement {
     return {px: Number(coords[1]), py: Number(coords[2])};
   }
 
+  /**@internal */
+  refPointContainers: ConnectorRefPointContainer[] = [];
+
   get ax(): number { return this.pathCoords.ax; }
   get ay(): number { return this.pathCoords.ay; }
   get bx(): number { return this.pathCoords.bx; }
@@ -429,6 +506,9 @@ export class WebchalkConnectorElement extends HTMLElement {
           <g class="connector__markers-group">
             <marker id="${markerIdPrefix}-a--layer" class="connector__marker" part="marker marker-a" orient="auto-start-reverse"></marker>
             <marker id="${markerIdPrefix}-b--layer" class="connector__marker" part="marker marker-b" orient="auto"></marker>
+          </g>
+
+          <g class="connector__ref-points-group">
           </g>
         </g>
       </svg>
@@ -518,7 +598,32 @@ export class WebchalkConnectorElement extends HTMLElement {
   }
 
   getBoundingClientRect() {
+    if (this.autoRedrawEnabled) { this.redraw(); } // prevents stale bounding box
     return this.gBody.getBoundingClientRect();
+  }
+
+  /**
+   * Creates and returns a new, invisible 1px {@link SVGRectElement} at the specified spot relative to the connector's path.
+   * The resulting `<rect>` can be used to position other elements with respect to the connector
+   * (such as with using `Motion()`).
+   * @param placement - A {@link MultiUnitPathPlacement} string specifying the location of the desired point with respect to the connector path.
+   * @returns An {@link SVGRectElement}.
+   */
+  createRefPoint(placement: MultiUnitPathPlacement): SVGRectElement {
+    const {
+      lengthwise: {percentage: lengthwisePerc, pixels: lengthwisePx},
+      crosswise: {pixels: crosswisePx}
+    } = parseMultiUnitPathPlacement(placement);
+
+    const refPointContainer = new ConnectorRefPointContainer({ crosswisePx, lengthwisePerc, lengthwisePx });
+    refPointContainer.parentConnector = this;
+    
+    this.shadowRoot!.querySelector('.connector__ref-points-group')?.appendChild(refPointContainer.rectElem);
+    refPointContainer.updateCoords();
+
+    this.refPointContainers.push(refPointContainer);
+
+    return refPointContainer.rectElem;
   }
 
   /**
@@ -741,6 +846,9 @@ export class WebchalkConnectorElement extends HTMLElement {
     }
     if (!pointA || !pointB || !pointA.elem.isConnected || !pointB.elem.isConnected) {
       this.setPathCoordinates({ax: 0, ay: 0, bx: 0, by: 0}, {});
+      for (let i = 0; i < this.refPointContainers.length; ++i) {
+        this.refPointContainers[i].updateCoords();
+      }
       return;
     }
 
@@ -853,6 +961,9 @@ export class WebchalkConnectorElement extends HTMLElement {
       // update path
       this._pathLength = Math.sqrt(Math.pow(bx - ax, 2) + Math.pow(by - ay, 2));
       this.setPathCoordinates({ax, ay, bx, by}, this.curve);
+      for (let i = 0; i < this.refPointContainers.length; ++i) {
+        this.refPointContainers[i].updateCoords();
+      }
 
       // update mask bounds
       const buffer = ((Number(this.getAttribute('stroke-width')) || 1) / 2) + 10; // 10px padding

@@ -40,7 +40,7 @@ body {
 
 .connector--green {
   stroke: darkgreen;
-  fill: darkblue;
+  &::part(marker) { fill: #00008b; }
 }
 
 .playback-buttons {

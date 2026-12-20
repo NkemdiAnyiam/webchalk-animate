@@ -1,7 +1,8 @@
 // import { CustomErrorClasses } from "./errors";
-import { CssLength, CssXAlignment, CssYAlignment, ScrollingOptions, ParsedMultiUnitPlacement, TextNodeDatum, RootNodeEditStats, InfixTextNodeList, MultiUnitOrderedPairString } from "./interfaces";
+import { CssLength, CssXAlignment, CssYAlignment, ScrollingOptions, ParsedMultiUnitPlacement, TextNodeDatum, RootNodeEditStats, InfixTextNodeList, MultiUnitOrderedPairString, MultiUnitPathPlacement } from "./interfaces";
 import { KeyOf, PickFromArray } from "./utilityTypes";
 import { hljs } from './highlightjs/index.js';
+import { WebchalkConnectorElement } from "../3_shapes/elements/WebchalkConnectorElement";
 
 /**
  * 
@@ -319,6 +320,43 @@ function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: str
     else {
       return {percentage: alignmentPerc, pixels: Number.parseFloat(val2 ?? '0px') * sign};
     }
+  }
+}
+
+export function parseMultiUnitPathPlacement(offset: MultiUnitPathPlacement): {lengthwise: ParsedMultiUnitPlacement, crosswise: Pick<ParsedMultiUnitPlacement, 'pixels'>} {
+  // if (typeof offset === 'number') { return [offset, 0]; }
+
+  let matchL, matchC;
+  
+  matchL =
+    offset.match(/^\(((?:-)?\d+(?:\.\d+)?px)/)
+    || offset.match(/^\(((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/);
+  matchC = offset.match(/((?:-)?\d+(?:\.\d+)?px)\)$/);
+
+  
+  if (!matchL || !matchC) {
+    throw new RangeError(`Invalid offset string "${offset}".`);
+  }
+
+  const [valX1, operatorX = '+', valX2] = matchL.slice(1, 4);
+  const [valY1, operatorY = '+', valY2] = matchC.slice(1, 4);
+
+  return {
+    lengthwise: parseMultiUnitPathPlacementHelper(valX1, valX2, operatorX),
+    crosswise: parseMultiUnitPathPlacementHelper(valY1, valY2, operatorY)
+  };
+}
+
+function parseMultiUnitPathPlacementHelper(val1: string, val2: string, operator: string): ParsedMultiUnitPlacement {
+  const sign = operator === '+' ? 1 : -1;
+
+  // if first value is a percentage, then the second MUST be px (or nothing)
+  if (val1.includes('%')) {
+    return {percentage: Number.parseFloat(val1) / 100, pixels: Number.parseFloat(val2 ?? '0px') * sign};
+  }
+  // otherwise, the first value is a px value, and percentage must be 0
+  else {
+    return {percentage: 0, pixels: Number.parseFloat(val1) * sign};
   }
 }
 

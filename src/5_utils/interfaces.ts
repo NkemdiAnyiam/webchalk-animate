@@ -138,6 +138,19 @@ export type MultiUnitPlacementX = percentage | pixels | CssXAlignment | `${perce
 export type MultiUnitPlacementY = percentage | pixels | CssYAlignment | `${percentage} ${operator} ${pixels}` | `${pixels} ${operator} ${percentage}` | `${CssYAlignment} ${operator} ${pixels | percentage}`;
 
 /**
+ * Denotes a (lengthwise, crosswise) path alignment pair in the string form `"(L, C)"`,
+ * where L is the position ({@link pixels} and/or {@link percentage}) along the path
+ * and C is the {@link pixels} offset perpendicular to wherever L lands.
+ * Examples:
+ *  * `"(50%, 20px)"` (midpoint of the path, then + a 20px offset perpendicular to that point)
+ *  * `"(35px, 100px)"` (35px along the path, then + a 100px offset perpendicular)
+ *  * `"(5% + 2px, 8px)"` (5% along the path + 2 px from that point, then + an 8px offset perpendicular)
+ *  * `"(100% - 30px, 0px)"` (30px back from the end of the path)
+ *  * `"(0%, 0px)"` (the beginning of the path)
+ */
+export type MultiUnitPathPlacement = `(${pixels | percentage}, ${pixels})` | `(${percentage} ${operator} ${pixels}, ${pixels})`;
+
+/**
  * Denotes an (X, Y) coordinate pair in the string form `"(X, Y)"`,
  * where X is a {@link MultiUnitPlacementX} and Y is a {@link MultiUnitPlacementY}. Examples:
  *  * `"(50%, 20px)"`
