@@ -779,7 +779,7 @@ export class AnimTimeline {
 
     // If there is a set of playback buttons in the assets container, make sure the timeline does not cover it up.
     const assetsContainerEl = document.querySelector('.webchalk-assets-container')!;
-    const fixedPlaybackButtons = assetsContainerEl.querySelector('.playback-buttons');
+    const fixedPlaybackButtons = assetsContainerEl.querySelector('webchalk-playback-buttons-container');
     if (fixedPlaybackButtons) { fixedPlaybackButtons.insertAdjacentElement('beforebegin', this.webchalkTimelineEl); }
     else { assetsContainerEl.insertAdjacentElement('beforeend', this.webchalkTimelineEl); }
 
