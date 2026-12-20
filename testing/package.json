@@ -15,7 +15,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "webchalk-animate": "file:../tarballs/webchalk-animate-0.36.2.tgz"
+    "webchalk-animate": "file:../tarballs/webchalk-animate-0.37.0.tgz"
   },
   "@parcel/resolver-default": {
     "packageExports": true
