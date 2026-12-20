@@ -48,7 +48,7 @@ export class Webchalk {
    *   { description: "Fade in square, move it, and fade out", playbackRate: 2 },
    *   [
    *     clipFactories.Entrance(squareEl, "~fade-in", []),
-   *     clipFactories.Motion(squareEl, "~translate", [{ translate: "200px 500px" }]),
+   *     clipFactories.Motion(squareEl, "~translate", [{ translate: "200px, 500px" }]),
    *     clipFactories.Exit(squareEl, "~fade-out", []),
    *   ]
    * );
@@ -69,7 +69,7 @@ export class Webchalk {
    *   {description: 'Fade in square, move it, and fade out', playbackRate: 2},
    *   [
    *     Entrance(squareEl, '~fade-in', []),
-   *     Motion(squareEl, '~translate', [{translate: '200px 500px'}]),
+   *     Motion(squareEl, '~translate', [{translate: '200px, 500px'}]),
    *     Exit(squareEl, '~fade-out', []),
    *   ]
    * );
@@ -95,7 +95,7 @@ export class Webchalk {
    * const seq = webchalk.newSequence(
    *   [
    *     clipFactories.Entrance(squareEl, '~fade-in', []),
-   *     clipFactories.Motion(squareEl, '~translate', [{translate: '200px 500px'}]),
+   *     clipFactories.Motion(squareEl, '~translate', [{translate: '200px, 500px'}]),
    *     clipFactories.Exit(squareEl, '~fade-out', []),
    *   ]
    * );
@@ -115,7 +115,7 @@ export class Webchalk {
    * const seq = webchalk.newSequence(
    *   [
    *     Entrance(squareEl, '~fade-in', []),
-   *     Motion(squareEl, '~translate', [{translate: '200px 500px'}]),
+   *     Motion(squareEl, '~translate', [{translate: '200px, 500px'}]),
    *     Exit(squareEl, '~fade-out', []),
    *   ]
    * );
@@ -151,7 +151,7 @@ export class Webchalk {
    *   {description: 'Fade in square, move it, and fade out', playbackRate: 2},
    *   [
    *     Entrance(squareEl, '~fade-in', []),
-   *     Motion(squareEl, '~translate', [{translate: '200px 500px'}]),
+   *     Motion(squareEl, '~translate', [{translate: '200px, 500px'}]),
    *     Exit(squareEl, '~fade-out', []),
    *   ]
    * );
@@ -161,7 +161,7 @@ export class Webchalk {
    *   {description: 'Fade in circle and move it'},
    *   [
    *     Entrance(circleEl, '~fly-in', ['from-left']),
-   *     Motion(circleEl, '~translate', [{translate: '250px 0px'}]),
+   *     Motion(circleEl, '~translate', [{translate: '250px, 0px'}]),
    *   ]
    * );
    * 
@@ -197,7 +197,7 @@ export class Webchalk {
    *   {description: 'Fade in square, move it, and fade out', playbackRate: 2},
    *   [
    *     Entrance(squareEl, '~fade-in', []),
-   *     Motion(squareEl, '~translate', [{translate: '200px 500px'}]),
+   *     Motion(squareEl, '~translate', [{translate: '200px, 500px'}]),
    *     Exit(squareEl, '~fade-out', []),
    *   ]
    * );
@@ -207,7 +207,7 @@ export class Webchalk {
    *   {description: 'Fade in circle and move it'},
    *   [
    *     Entrance(circleEl, '~fly-in', ['from-left']),
-   *     Motion(circleEl, '~translate', [{translate: '250px 0px'}]),
+   *     Motion(circleEl, '~translate', [{translate: '250px, 0px'}]),
    *   ]
    * );
    * 
@@ -259,8 +259,8 @@ export class Webchalk {
    * // Using destructuring assignment to conveniently extract the `Entrance()` and `Motion()` factory functions
    * const {Entrance, Motion} = webchalk.createAnimationClipFactories();
    * const ent = Entrance(square, '~fly-in', ['from-top'], {duration: 2000});
-   * const mot1 = Motion(square, '~translate', [{translate: '500px 0px'}], {duration: 1000});
-   * const mot2 = Motion(square, '~translate', [{translate: '0px 500px'}], {duration: 500});
+   * const mot1 = Motion(square, '~translate', [{translate: '500px, 0px'}], {duration: 1000});
+   * const mot2 = Motion(square, '~translate', [{translate: '0px, 500px'}], {duration: 500});
    * // clips are added to a sequence
    * const seq = webchalk.newSequence([ent, mot1, mot2]);
    * seq.play();
@@ -581,11 +581,11 @@ export class Webchalk {
        * 
        * // create motion clips using factory function
        * //                   A       B             C
-       * const clip1 = Motion(square, '~translate', [{translate: '200px 300rem'}]);
+       * const clip1 = Motion(square, '~translate', [{translate: '200px, 300rem'}]);
        * //                   A       B           C
-       * const clip2 = Motion(circle, '~move-to', [document.querySelector('body'), {alignment: 'center middle'}]);
+       * const clip2 = Motion(circle, '~move-to', [document.querySelector('body'), {alignment: 'center, middle'}]);
        * //                   A         B           C                                                             D
-       * const clip3 = Motion(triangle, '~move-to', [circle, {alignment: 'center top', selfOffset: '0% -100%'}], {duration: 2000});
+       * const clip3 = Motion(triangle, '~move-to', [circle, {alignment: 'center, top', offset: '0%, -100%'}], {duration: 2000});
        * 
        * // play clips one at a time
        * (async() => {
@@ -671,7 +671,7 @@ export class Webchalk {
        * 
        * // select connector elements from the DOM or create them using drawConnector()
        * const topConnector = document.querySelector('.connector--thick');
-       * const middleConnector = drawConnector([circle1, '(right, middle)'], [circle2, '(left, middle)'], {
+       * const middleConnector = drawConnector([circle1, 'right, middle'], [circle2, 'left, middle'], {
        *   cssClasses: ['connector--skinny']
        * });
        * const verticalConnector = document.querySelector('.connector--red');
@@ -688,7 +688,7 @@ export class Webchalk {
        * const clip3 = ConnectorEntrance(verticalConnector, '~trace', ['from-bottom'], {delay: 500});
        * //                              A                B          C   D
        * const clip4 = ConnectorEntrance(bottomConnector, '~appear', [], {
-       *   newPoints: {A: [circle2, '(left, -20px)'], B: [circle2, '(90%, bottom + 20px)']}
+       *   newPoints: {A: [circle2, 'left, -20px'], B: [circle2, '90%, bottom + 20px']}
        * });
        * 
        * // play clips (all will play at the same time because they are asynchronous)

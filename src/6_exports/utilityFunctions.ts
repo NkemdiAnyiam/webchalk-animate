@@ -3,7 +3,9 @@ export {
   getBoundingClientRectOfHidden,
   getOpeningTag,
   getPartial,
-  parseMultiUnitPlacement,
+  parseMixedUnitPlacement,
   parseXYAlignmentString,
   parseXYString,
+  negateNumString,
+  negateMixedCssLength
 } from "../5_utils/helpers";

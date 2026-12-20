@@ -1,5 +1,5 @@
 // import { CustomErrorClasses } from "./errors";
-import { CssLength, CssXAlignment, CssYAlignment, ScrollingOptions, ParsedMultiUnitPlacement, TextNodeDatum, RootNodeEditStats, InfixTextNodeList, MultiUnitOrderedPairString, MultiUnitPathPlacement } from "./interfaces";
+import { CssLength, CssXAlignment, CssYAlignment, ScrollingOptions, ParsedMixedUnitPlacement, TextNodeDatum, RootNodeEditStats, InfixTextNodeList, MixedUnitXYPlacement, MixedUnitPathPlacement, MixedCssLength } from "./interfaces";
 import { KeyOf, PickFromArray } from "./utilityTypes";
 import { hljs } from './highlightjs/index.js';
 import { WebchalkConnectorElement } from "../3_shapes/elements/WebchalkConnectorElement";
@@ -87,6 +87,22 @@ export function findLastIndex<T>(array: Array<T>, predicate: (value: T, index: n
  * @ignore
  */
 export const negateNumString = (str: string): string => str[0] === '-' ? str.slice(1) : `-${str}`;
+
+/**
+ * 
+ * @param str 
+ * @returns 
+ */
+export function negateMixedCssLength(str: MixedCssLength) {
+  const complexMatch = str.match(/(.*) (\+|-) (.*)/);
+  if (complexMatch) {
+    const [percString, op, fixedUnitString] = complexMatch.slice(1);
+    return `${negateNumString(percString)} ${op} ${negateNumString(fixedUnitString)}`;
+  }
+  else {
+    return negateNumString(str);
+  }
+}
 
 /**
  * Deep freezes an object.
@@ -244,51 +260,51 @@ export const overrideHidden = (...elements: Element[]): void => { for (const ele
  */
 export const unOverrideHidden = (...elements: Element[]): void => { for (const element of elements) {element.classList.value = element.classList.value.replace(` webchalk-force-show`, '')} };
 
-export const parseXYString = (xyStr: `${CssLength}, ${CssLength}` | undefined): [x: CssLength, y: CssLength] | undefined => {
+export const parseXYString = (xyStr: `${MixedCssLength}, ${MixedCssLength}` | undefined): [x: MixedCssLength, y: MixedCssLength] | undefined => {
   return xyStr?.split(', ')
     // convert any '0' to '0px' to make compatible with CSS calc() usage
-    .map(str => str === '0' ? '0px' : str) as [x: CssLength, y: CssLength] | undefined;
+    .map(str => str === '0' ? '0px' : str) as [x: MixedCssLength, y: MixedCssLength] | undefined;
 };
 export const parseXYAlignmentString = (xyStr: `${CssXAlignment}, ${CssYAlignment}` | undefined): [x: CssXAlignment, y: CssYAlignment] | undefined => {
   return xyStr?.split(', ') as [x: CssXAlignment, y: CssYAlignment] | undefined;
 };
 
-export function parseMultiUnitPlacement(offset: MultiUnitOrderedPairString): {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement} {
+export function parseMixedUnitPlacement(offset: MixedUnitXYPlacement): {x: ParsedMixedUnitPlacement, y: ParsedMixedUnitPlacement} {
   let matchX, matchY;
   
   matchX =
     offset.match(/^(left|center|right)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?(?:\%|px)))?/)
     || offset.match(/^((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/)
-    || offset.match(/^((?:-)?\d+(?:\.\d+)?px)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?\%))?/);
+    || offset.match(/^((?:-)?\d+(?:\.\d+)?px)/);
   matchY =
     offset.match(/(top|middle|bottom)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?(?:\%|px)))?$/)
     || offset.match(/((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?$/)
-    || offset.match(/((?:-)?\d+(?:\.\d+)?px)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?\%))?$/);
+    || offset.match(/((?:-)?\d+(?:\.\d+)?px)$/);
 
   
   if (!matchX || !matchY) {
     throw new RangeError(`Invalid offset string "${offset}".`);
   }
 
-  const [valX1, operatorX = '+', valX2] = matchX.slice(1, 4);
-  const [valY1, operatorY = '+', valY2] = matchY.slice(1, 4);
+  const [valX1, operatorX = '+', valX2] = matchX[1] === '0' ? ['0px'] : matchX.slice(1, 4);
+  const [valY1, operatorY = '+', valY2] = matchY[1] === '0' ? ['0px'] : matchY.slice(1, 4);
 
   return {
-    x: parseMultiUnitPlacementHelper(valX1, valX2, operatorX),
-    y: parseMultiUnitPlacementHelper(valY1, valY2, operatorY)
+    x: parseMixedUnitPlacementHelper(valX1, valX2, operatorX),
+    y: parseMixedUnitPlacementHelper(valY1, valY2, operatorY)
   };
 }
 
-function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: string): ParsedMultiUnitPlacement {
+function parseMixedUnitPlacementHelper(val1: string, val2: string, operator: string): ParsedMixedUnitPlacement {
   const sign = operator === '+' ? 1 : -1;
 
   // if first value is a percentage, then the second MUST be px (or nothing)
   if (val1.includes('%')) {
     return {percentage: Number.parseFloat(val1) / 100, pixels: Number.parseFloat(val2 ?? '0px') * sign};
   }
-  // if the first value is px, then the second MUST be a percentage (or nothing), so just swap placement in tuple
+  // if the first value is px, then the percentage must be 0
   else if (val1.includes('px')) {
-    return {percentage: Number.parseFloat(val2 ?? '0%') / 100, pixels: Number.parseFloat(val1) * sign};
+    return {percentage: 0, pixels: Number.parseFloat(val1) * sign};
   }
   // otherwise, first value must be a keyword, and second could be px, %, or nothing
   else {
@@ -321,31 +337,32 @@ function parseMultiUnitPlacementHelper(val1: string, val2: string, operator: str
   }
 }
 
-export function parseMultiUnitPathPlacement(offset: MultiUnitPathPlacement): {lengthwise: ParsedMultiUnitPlacement, crosswise: Pick<ParsedMultiUnitPlacement, 'pixels'>} {
+export function parseMixedUnitPathPlacement(offset: MixedUnitPathPlacement): {lengthwise: ParsedMixedUnitPlacement, crosswise: Pick<ParsedMixedUnitPlacement, 'pixels'>} {
   // if (typeof offset === 'number') { return [offset, 0]; }
 
   let matchL, matchC;
   
   matchL =
     offset.match(/^((?:-)?\d+(?:\.\d+)?px)/)
-    || offset.match(/^((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/);
-  matchC = offset.match(/((?:-)?\d+(?:\.\d+)?px)$/);
+    || offset.match(/^((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/)
+    || offset.match(/^(0),/);
+  matchC = offset.match(/((?:-)?\d+(?:\.\d+)?px)$/) || offset.match(/(0)$/);
 
   
   if (!matchL || !matchC) {
     throw new RangeError(`Invalid offset string "${offset}".`);
   }
 
-  const [valX1, operatorX = '+', valX2] = matchL.slice(1, 4);
-  const [valY1, operatorY = '+', valY2] = matchC.slice(1, 4);
+  const [valX1, operatorX = '+', valX2] = matchL[1] === '0' ? ['0px'] : matchL.slice(1, 4);
+  const [valY1, operatorY = '+', valY2] = matchC[1] === '0' ? ['0px'] : matchC.slice(1, 4);
 
   return {
-    lengthwise: parseMultiUnitPathPlacementHelper(valX1, valX2, operatorX),
-    crosswise: parseMultiUnitPathPlacementHelper(valY1, valY2, operatorY)
+    lengthwise: parseMixedUnitPathPlacementHelper(valX1, valX2, operatorX),
+    crosswise: parseMixedUnitPathPlacementHelper(valY1, valY2, operatorY)
   };
 }
 
-function parseMultiUnitPathPlacementHelper(val1: string, val2: string, operator: string): ParsedMultiUnitPlacement {
+function parseMixedUnitPathPlacementHelper(val1: string, val2: string, operator: string): ParsedMixedUnitPlacement {
   const sign = operator === '+' ? 1 : -1;
 
   // if first value is a percentage, then the second MUST be px (or nothing)
@@ -372,13 +389,13 @@ export const computeSelfScrollingBounds = (scrollable: Element, target: Element,
   const {
     x: {percentage: offsetPercX, pixels: offsetPixelsX},
     y: {percentage: offsetPercY, pixels: offsetPixelsY}
-   } = parseMultiUnitPlacement(`${scrollOptions.targetOffset?.[0] ?? '0px'}, ${scrollOptions.targetOffset?.[1] ?? '0px'}`);
+   } = parseMixedUnitPlacement(`${scrollOptions.targetOffset?.[0] ?? '0px'}, ${scrollOptions.targetOffset?.[1] ?? '0px'}`);
   // determines the intersection point of the scrolling container
 
   const {
     x: {percentage: placementOffsetPercX, pixels: placementOffsetPixelsX},
     y: {percentage: placementOffsetPercY, pixels: placementOffsetPixelsY}
-   } = parseMultiUnitPlacement(`${scrollOptions.scrollableOffset?.[0] ?? '0px'}, ${scrollOptions.scrollableOffset?.[1] ?? '0px'}`);
+   } = parseMixedUnitPlacement(`${scrollOptions.scrollableOffset?.[0] ?? '0px'}, ${scrollOptions.scrollableOffset?.[1] ?? '0px'}`);
 
   const selfRect = scrollable.getBoundingClientRect();
   const targetRect = target!.getBoundingClientRect();

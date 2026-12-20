@@ -49,7 +49,7 @@ const ent = Entrance(square, '~appear', []);
 // console.log(ent.scheduleResolver === ent.scheduleResolver);
 
 const entrance: WebchalkTypes.EntranceClip = Entrance(square, '~fly-in', ['from-bottom'], {hideNowType: 'display-none'});
-const motion = Motion(square, '~translate', [{translate: '200px 200px'}], {duration: 1000, easing: 'bounce-out'});
+const motion = Motion(square, '~translate', [{translate: '200px, 200px'}], {duration: 1000, easing: 'bounce-out'});
 // const entrance: WebchalkTypes.EntranceClip = Entrance(square, '~fly-in', ['from-bottom'], {duration: 1000});
 // const motion = Motion(square, 'translateRight', [500], {duration: 1000, easing: 'bounce-out'});
 console.log(entrance.getModifiers());
@@ -100,13 +100,13 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
       // Transition(square, '~to', [{width: '20rem'}], {}),
       // Transition(square, '~to', [{width: '10rem'}], {removeInlineStylesOnFinish: true}),
       motion,
-      Motion(square, '~translate', [{translate: '0 200px'}], {duration: 250}),
+      Motion(square, '~translate', [{translate: '0, 200px'}], {duration: 250}),
       Emphasis(square, '~highlight', [], {}),
       Emphasis(square, '~un-highlight', [], {}),
       Emphasis(square, '~highlight', ['purple'], {}),
       Emphasis(square, '~un-highlight', [], {}),
       ConnectorEntrance(document.querySelector('.connector--2'), '~trace', ['from-A'], {
-        newPoints: {A: [square, '(left, top)'], B: [square, '(right, bottom)']}
+        newPoints: {A: [square, 'left, top'], B: [square, 'right, bottom']}
       }),
     ]
   );
@@ -160,7 +160,7 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   const array = document.querySelector('.array');
   const arrayVal = document.querySelector('.array__value');
-  Motion(array, '~move-to', [document.querySelector('body'), {alignment: 'center middle'}], {duration: 0}).play();
+  Motion(array, '~move-to', [document.querySelector('body'), {alignment: 'center, middle'}], {duration: 0}).play();
 
   timeline.addSequences(
     [
@@ -210,11 +210,12 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   timeline.addSequences([
     webchalk.newSequence([
-      Motion(circle1, '~translate', [{translate: '900px 0'}]),
+      Motion(circle1, '~translate', [{translate: '900px, 0'}]),
       Motion(circle1, 'translateRel', []),
       // Emphasis(circle1, 'becomeGreen', [circle4!], {startsNextClipToo: true}),
       motionSwap,
-      Motion(circle1, '~translate', [{translate: '200px 0'}]),
+      Motion(circle1, '~translate', [{translate: '200px, 0'}]),
+      Motion(circle1, '~move-to', [circle4, {offsetToTarget: '100%, 0%'}]),
     ]),
   ]);
 })();

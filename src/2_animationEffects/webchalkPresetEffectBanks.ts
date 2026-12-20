@@ -11,8 +11,8 @@ import {
 } from "../1_playbackStructures/AnimationClipCategories";
 import { webchalk } from "../Webchalk";
 import { definePresetEffectBank, formatBank, PresetEffectBank } from "./presetEffectCreation";
-import { computeSelfScrollingBounds, constructInfixTextNodeList, createRootNodeEditStats, deepFreeze, getBoundingClientRectOfHidden, infixTextDelete, infixTextInsert, negateNumString, numCharsInNode, numWordsInNode, parseXYAlignmentString, parseXYString, WORDS_REGEX } from "../5_utils/helpers";
-import { MoveToOptions, TranslateOptions, CssLengthUnit, ScrollingOptions, Keyframes, RootNodeEditStats, InfixTextNodeList, TextNodeDatum, TextEditOptions } from "../5_utils/interfaces";
+import { computeSelfScrollingBounds, constructInfixTextNodeList, createRootNodeEditStats, deepFreeze, getBoundingClientRectOfHidden, infixTextDelete, infixTextInsert, negateMixedCssLength, negateNumString, numCharsInNode, numWordsInNode, parseXYAlignmentString, parseXYString, WORDS_REGEX } from "../5_utils/helpers";
+import { MoveToOptions, TranslateOptions, CssLengthUnit, ScrollingOptions, Keyframes, RootNodeEditStats, InfixTextNodeList, TextNodeDatum, TextEditOptions, MixedCssLength } from "../5_utils/interfaces";
 import { useEasing } from "./easing";
 import { CustomErrorClasses } from "../5_utils/errors";
 export type {
@@ -664,15 +664,15 @@ export const libPresetMotions = definePresetEffectBank('Motion', {
       }
 
       const alignmentComponents = parseXYAlignmentString(translationOptions.alignment);
-      const selfOffsetComponents = parseXYString(translationOptions.selfOffset);
-      const targetOffsetComponents = parseXYString(translationOptions.targetOffset);
+      const selfOffsetComponents = parseXYString(translationOptions.offset);
+      const targetOffsetComponents = parseXYString(translationOptions.offsetToTarget);
 
       const alignmentX = alignmentComponents?.[0] ?? 'left';
       const alignmentY = alignmentComponents?.[1] ?? 'top';
       const selfOffsetX = selfOffsetComponents?.[0] ?? '0px';
       const selfOffsetY = selfOffsetComponents?.[1] ?? '0px';
-      const targetOffsetX = targetOffsetComponents?.[0] ?? '0px';
-      const targetOffsetY = targetOffsetComponents?.[1] ?? '0px';
+      const targetOffsetX = targetOffsetComponents?.[0] ?? '0%';
+      const targetOffsetY = targetOffsetComponents?.[1] ?? '0%';
       const {
         preserveX = false,
         preserveY = false,
@@ -693,19 +693,19 @@ export const libPresetMotions = definePresetEffectBank('Motion', {
       // there may also be additional offset with respect to the target element
       let targetOffsetXTrans = targetOffsetX;
       let targetOffsetYTrans = targetOffsetY;
-      if (typeof targetOffsetX === 'string') {
-        const match = targetOffsetX.match(/(-?\d+(?:\.\d*)?)(\D+)/);
-        if (!match) { throw new RangeError(`Invalid targetOffsetX value ${targetOffsetX}`); }
+      // handle targetOffsetX
+      {
+        const match = targetOffsetX.match(/((?:-)?\d+(?:\.\d+)?)\%/) || targetOffsetX.match(/(0)/);
+        if (!match) { throw new RangeError(`Invalid targetOffsetX value ${targetOffsetX}. Must be of the form "<number>%".`); }
         const num = Number(match[1]);
-        const unit = match[2] as CssLengthUnit;
-        if (unit === '%') { targetOffsetXTrans = `${(num/100) * rectTarget.width}px`; }
+        targetOffsetXTrans = `${(num/100) * rectTarget.width}px`;
       }
-      if (typeof targetOffsetY === 'string') {
-        const match = targetOffsetY.match(/(-?\d+(?:\.\d*)?)(\D+)/);
-        if (!match) { throw new RangeError(`Invalid targetOffsetY value ${targetOffsetY}`); }
+      // handle targetOffsetY
+      {
+        const match = targetOffsetY.match(/((?:-)?\d+(?:\.\d+)?)\%/) || targetOffsetY.match(/(0)/);
+        if (!match) { throw new RangeError(`Invalid targetOffsetY value ${targetOffsetY}. Must be of the form "<number>%".`); }
         const num = Number(match[1]);
-        const unit = match[2] as CssLengthUnit;
-        if (unit === '%') { targetOffsetYTrans = `${(num/100) * rectTarget.height}px`; }
+        targetOffsetYTrans = `${(num/100) * rectTarget.height}px`;
       }
       
       return {
@@ -713,7 +713,7 @@ export const libPresetMotions = definePresetEffectBank('Motion', {
           {translate: `calc(${baseXTrans}px + ${selfOffsetX} + ${targetOffsetXTrans}) calc(${baseYTrans}px + ${selfOffsetY} + ${targetOffsetYTrans})`}
         ],
         keyframesGenerator_rewind: () => [
-          {translate: `calc(${-baseXTrans}px + ${negateNumString(selfOffsetX)} + ${negateNumString(targetOffsetXTrans)}) calc(${-baseYTrans}px + ${negateNumString(selfOffsetY)} + ${negateNumString(targetOffsetYTrans)})`}
+          {translate: `calc(${-baseXTrans}px + ${negateMixedCssLength(selfOffsetX)} + ${negateNumString(targetOffsetXTrans)}) calc(${-baseYTrans}px + ${negateMixedCssLength(selfOffsetY)} + ${negateNumString(targetOffsetYTrans)})`}
         ],
       };
     },
@@ -733,17 +733,13 @@ export const libPresetMotions = definePresetEffectBank('Motion', {
      */
     buildFrameGenerators(translationOptions: Partial<TranslateOptions> = {}) {
       const translationComponents = parseXYString(translationOptions.translate);
-      const selfOffsetComponents =  parseXYString(translationOptions.selfOffset);
 
       const translateX = translationComponents?.[0] ?? '0px';
       const translateY = translationComponents?.[1] ?? '0px';
-      const selfOffsetX = selfOffsetComponents?.[0] ?? '0px';
-      const selfOffsetY = selfOffsetComponents?.[1] ?? '0px';
       
       return {
-        keyframesGenerator_play: () => [{translate: `calc(${translateX} + ${selfOffsetX}) calc(${translateY} + ${selfOffsetY})`}],
-        keyframesGenerator_rewind: () => [{translate: `calc(${negateNumString(translateX)} + ${negateNumString(selfOffsetX)})`
-                            + ` calc(${negateNumString(translateY)} + ${negateNumString(selfOffsetY)})`}],
+        keyframesGenerator_play: () => [{translate: `calc(${translateX}) calc(${translateY})`}],
+        keyframesGenerator_rewind: () => [{translate: `calc(${negateMixedCssLength(translateX)}) calc(${negateMixedCssLength(translateY)})`}],
       };
     },
     defaultConfig: {

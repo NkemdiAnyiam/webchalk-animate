@@ -41,8 +41,6 @@ import { copyPresetEffectFromBank, definePresetEffectBank, useEasing, webchalkPr
 }
 `
 
-const negateNumString = (str: string): string => str[0] === '-' ? str.slice(1) : `-${str}`;
-
 export const customEntrances = definePresetEffectBank(
   'Entrance',
   {
@@ -376,15 +374,15 @@ export const customMotions = definePresetEffectBank(
 
         function computeTranslation(self: WebchalkTypes.DOMElement, targetElem: WebchalkTypes.DOMElement, translationOptions: Partial<WebchalkTypes.MoveToOptions>) {
           const alignmentComponents = WebchalkUtils.parseXYAlignmentString(translationOptions.alignment);
-          const selfOffsetComponents = WebchalkUtils.parseXYTupleString(translationOptions.selfOffset);
-          const targetOffsetComponents = WebchalkUtils.parseXYTupleString(translationOptions.targetOffset);
+          const selfOffsetComponents = WebchalkUtils.parseXYString(translationOptions.offset);
+          const targetOffsetComponents = WebchalkUtils.parseXYString(translationOptions.offsetToTarget);
 
           const alignmentX = alignmentComponents?.[0] ?? 'left';
           const alignmentY = alignmentComponents?.[1] ?? 'top';
           const selfOffsetX = selfOffsetComponents?.[0] ?? '0px';
           const selfOffsetY = selfOffsetComponents?.[1] ?? '0px';
-          const targetOffsetX = targetOffsetComponents?.[0] ?? '0px';
-          const targetOffsetY = targetOffsetComponents?.[1] ?? '0px';
+          const targetOffsetX = targetOffsetComponents?.[0] ?? '0%';
+          const targetOffsetY = targetOffsetComponents?.[1] ?? '0%';
           const {
             preserveX = false,
             preserveY = false,
@@ -405,19 +403,19 @@ export const customMotions = definePresetEffectBank(
           // there may also be additional offset with respect to the target element
           let targetOffsetXTrans = targetOffsetX;
           let targetOffsetYTrans = targetOffsetY;
-          if (typeof targetOffsetX === 'string') {
-            const match = targetOffsetX.match(/(-?\d+(?:\.\d*)?)(\D+)/);
-            if (!match) { throw new RangeError(`Invalid targetOffsetX value ${targetOffsetX}`); }
+          // handle targetOffsetX
+          {
+            const match = targetOffsetX.match(/((?:-)?\d+(?:\.\d+)?)\%/);
+            if (!match) { throw new RangeError(`Invalid targetOffsetX value ${targetOffsetX}. Must be of the form "<number>%".`); }
             const num = Number(match[1]);
-            const unit = match[2] as WebchalkTypes.CssLengthUnit;
-            if (unit === '%') { targetOffsetXTrans = `${(num/100) * rectTarget.width}px`; }
+            targetOffsetXTrans = `${(num/100) * rectTarget.width}px`;
           }
-          if (typeof targetOffsetY === 'string') {
-            const match = targetOffsetY.match(/(-?\d+(?:\.\d*)?)(\D+)/);
-            if (!match) { throw new RangeError(`Invalid targetOffsetY value ${targetOffsetY}`); }
+          // handle targetOffsetY
+          {
+            const match = targetOffsetY.match(/((?:-)?\d+(?:\.\d+)?)\%/);
+            if (!match) { throw new RangeError(`Invalid targetOffsetY value ${targetOffsetY}. Must be of the form "<number>%".`); }
             const num = Number(match[1]);
-            const unit = match[2] as WebchalkTypes.CssLengthUnit;
-            if (unit === '%') { targetOffsetYTrans = `${(num/100) * rectTarget.height}px`; }
+            targetOffsetYTrans = `${(num/100) * rectTarget.height}px`;
           }
           
           return {
@@ -425,7 +423,7 @@ export const customMotions = definePresetEffectBank(
               {translate: `calc(${baseXTrans}px + ${selfOffsetX} + ${targetOffsetXTrans}) calc(${baseYTrans}px + ${selfOffsetY} + ${targetOffsetYTrans})`}
             ],
             keyframesGenerator_rewind: () => [
-              {translate: `calc(${-baseXTrans}px + ${negateNumString(selfOffsetX)} + ${negateNumString(targetOffsetXTrans)}) calc(${-baseYTrans}px + ${negateNumString(selfOffsetY)} + ${negateNumString(targetOffsetYTrans)})`}
+              {translate: `calc(${-baseXTrans}px + ${WebchalkUtils.negateMixedCssLength(selfOffsetX)} + ${WebchalkUtils.negateNumString(targetOffsetXTrans)}) calc(${-baseYTrans}px + ${WebchalkUtils.negateMixedCssLength(selfOffsetY)} + ${WebchalkUtils.negateNumString(targetOffsetYTrans)})`}
             ],
           };
         }

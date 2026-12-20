@@ -51,5 +51,7 @@ timeline.addSequences([
     Motion(circleBlue, '~translate', [{translate: '200px, 350px'}]),
     Motion(circleBlue, '~translate', [{translate: '600px, 0'}]),
     Motion(circleRed, '~move-to', [conn1.createRefPoint(`50%, 0px`), {alignment: 'center, middle'}]),
+    Motion(circleRed, '~translate', [{translate: '200px, 200px'}]),
+    Motion(circleRed, '~move-to', [circleBlue, {alignment: 'center, middle', offsetToTarget: '0, 0'}]),
   ])
 ]);

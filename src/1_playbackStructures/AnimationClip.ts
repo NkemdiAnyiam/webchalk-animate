@@ -370,7 +370,7 @@ export class PromiseWithId<T> extends Promise<T> {
  * //                                     A       B           C
  * const entClip = clipFactories.Entrance(square, '~fade-in', []);
  * //                                   A       B             C
- * const motClip = clipFactories.Motion(square, '~translate', [{translate: '500px 0px', selfOffset: '50% 50%'}]);
+ * const motClip = clipFactories.Motion(square, '~translate', [{translate: '50% + 500px, 50% + 0px'}]);
  * //                                     A       B             C        D
  * const empClip = clipFactories.Emphasis(square, '~highlight', ['red'], {duration: 2000, easing: 'ease-in'});
  * 

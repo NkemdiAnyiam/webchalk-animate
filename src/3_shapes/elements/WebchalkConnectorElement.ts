@@ -1,6 +1,6 @@
 import { CustomErrorClasses } from "../../5_utils/errors";
-import { computePerpendicularUnitVector, computeUnitVector, createElFromString, equalWithinTol, getBoundingClientRectOfHidden, parseMultiUnitPathPlacement, parseMultiUnitPlacement } from "../../5_utils/helpers";
-import { CssYAlignment, DOMElement, MultiUnitOrderedPairString, MultiUnitPathPlacement, MultiUnitPlacementX, MultiUnitPlacementY, ParsedMultiUnitPlacement, percentage, pixels } from "../../5_utils/interfaces";
+import { computePerpendicularUnitVector, computeUnitVector, createElFromString, equalWithinTol, getBoundingClientRectOfHidden, parseMixedUnitPathPlacement, parseMixedUnitPlacement } from "../../5_utils/helpers";
+import { CssYAlignment, DOMElement, MixedUnitXYPlacement, MixedUnitPathPlacement, MixedUnitPlacementX, MixedUnitPlacementY, ParsedMixedUnitPlacement, percentage, pixels } from "../../5_utils/interfaces";
 import { shadowStyleSheet } from "../../styles/shadowStyleSheet";
 import { ShapeFactoryFunctions } from "../ShapeFactoryFunctions";
 
@@ -98,7 +98,7 @@ export type DrawConnectorConfig = {
      * '50%'
      * ```
      */
-    lengthwise?: MultiUnitPlacementX;
+    lengthwise?: MixedUnitPlacementX;
     /**
      * A string indicating the displacement of the curve's anchor point perpendicular to the connector.
      * Acceptable formats:
@@ -111,7 +111,7 @@ export type DrawConnectorConfig = {
      * '0%'
      * ```
      */
-    crosswise?: Exclude<MultiUnitPlacementY, CssYAlignment>;
+    crosswise?: Exclude<MixedUnitPlacementY, CssYAlignment>;
     /**
      * If `true`, the curve will be flipped across the connector.
      * @defaultValue
@@ -130,7 +130,7 @@ export type DrawConnectorConfig = {
    *  * {@link pixels} (such as "12px").
    *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as "50% - 12px" and "30px - 20%").
    */
-  offset: Exclude<MultiUnitPlacementY, CssYAlignment>;
+  offset: Exclude<MixedUnitPlacementY, CssYAlignment>;
 };
 
 /**
@@ -204,16 +204,16 @@ export interface ShapeFactoryFunctions_Connector {
    * // CREATE VARIOUS CONNECTORS
    * // Creates a connector and immediately displays it on the screen.
    * // It connects the center points of the two selected elements (presumably a square and circle).
-   * const conn = drawConnector([square, '(center, middle)'], [circle, '(center, middle)']);
+   * const conn = drawConnector([square, 'center, middle'], [circle, 'center, middle']);
    * 
    * // Creates a connector that also gets added to the screen, but it doesn't point to anything.
    * const connEmpty = drawConnector(null, null);
    * // The endpoints can be set later using connEmpty.setPoints() or ConnectorEntrance().
-   * connEmpty.setPoints({A: [square, '(center, bottom + 20px)'], B: [circle, '(20% + 30px, 50px)']});
+   * connEmpty.setPoints({A: [square, 'center, bottom + 20px'], B: [circle, '20% + 30px, 50px']});
    * 
    * // A configuration object can be used to configure the connector.
    * // For example, the default insertion location can be changed with the {domLocation:} option.
-   * const connModified = drawConnector([square, '(center, top)'], [circle, '(center, top)'], {
+   * const connModified = drawConnector([square, 'center, top'], [circle, 'center, top'], {
    *   cssClasses: ['cool-styling', 'my-css-class', 'another-class'],
    *   domLocation: ['first-child', document.querySelector('.my-container')],
    *   autoRedrawEnabled: false, // prevents connector from following the two elements if they move
@@ -231,29 +231,29 @@ export interface ShapeFactoryFunctions_Connector {
 /**
  * A tuple representing an endpoint for a {@link WebchalkConnectorElement}. Returned by {@link WebchalkConnectorElement.getPoints}
  *  * The first entry is the element that will be pointed at.
- *  * The second entry is a string ({@link MultiUnitOrderedPairString} or `"closest-circumference"`) representing the offset of the point with respect to the element.
+ *  * The second entry is a string ({@link MixedUnitXYPlacement} or `"closest-circumference"`) representing the offset of the point with respect to the element.
  * 
  * @see {@link WebchalkConnectorElement.getPoints}
  * 
  * @category Subtypes
  */
-export type ConnectorPoint = [element: DOMElement, placement: MultiUnitOrderedPairString | 'closest-circumference'];
+export type ConnectorPoint = [element: DOMElement, placement: MixedUnitXYPlacement | 'closest-circumference'];
 
 /**
  * A tuple representing an endpoint for a {@link WebchalkConnectorElement}. Used in {@link ShapeFactoryFunctions.drawConnector}.
  *  * The first entry of the tuple is the element that will be pointed at.
- *  * The second entry of the tuple is a string ({@link MultiUnitOrderedPairString} or `"closest-circumference"`)
+ *  * The second entry of the tuple is a string ({@link MixedUnitXYPlacement} or `"closest-circumference"`)
  * representing the offset of the point with respect to the element.
  * 
  * @see {@link ShapeFactoryFunctions.drawConnector}
  * 
  * @category Subtypes
  */
-export type ConnectorPointArg = [element: Element | null | undefined, placement: MultiUnitOrderedPairString | 'closest-circumference'];
+export type ConnectorPointArg = [element: Element | null | undefined, placement: MixedUnitXYPlacement | 'closest-circumference'];
 
 type ComputedConnectorPoint = {
   elem: DOMElement;
-  placement: {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement} | 'closest-circumference';
+  placement: {x: ParsedMixedUnitPlacement, y: ParsedMixedUnitPlacement} | 'closest-circumference';
 };
 
 class ConnectorRefPointContainer {
@@ -408,7 +408,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   private _pathLength = 0;
   get pathLength() { return this._pathLength; }
   private curve?: DrawConnectorConfig['curve'];
-  private offset?: Exclude<MultiUnitPlacementY, CssYAlignment>;
+  private offset?: Exclude<MixedUnitPlacementY, CssYAlignment>;
   get autoRedrawEnabled(): boolean {
     const attrVal = this.getAttribute('tracking-disabled');
     return (attrVal === null) || attrVal !== 'false';
@@ -575,7 +575,7 @@ export class WebchalkConnectorElement extends HTMLElement {
       const {
         x: {percentage: lengthwiseScalar, pixels: lengthwiseOffset},
         y: {percentage: crosswiseScalar, pixels: crosswiseOffset}
-       } = parseMultiUnitPlacement(`${lengthwise}, ${crosswise}`);
+       } = parseMixedUnitPlacement(`${lengthwise}, ${crosswise}`);
 
       // compute curve anchor lengthwise displacement
       const lengthwiseX = ax + (
@@ -606,14 +606,14 @@ export class WebchalkConnectorElement extends HTMLElement {
    * Creates and returns a new, invisible 1px {@link SVGRectElement} at the specified spot relative to the connector's path.
    * The resulting `<rect>` can be used to position other elements with respect to the connector
    * (such as with using `Motion()`).
-   * @param placement - A {@link MultiUnitPathPlacement} string specifying the location of the desired point with respect to the connector path.
+   * @param placement - A {@link MixedUnitPathPlacement} string specifying the location of the desired point with respect to the connector path.
    * @returns An {@link SVGRectElement}.
    */
-  createRefPoint(placement: MultiUnitPathPlacement): SVGRectElement {
+  createRefPoint(placement: MixedUnitPathPlacement): SVGRectElement {
     const {
       lengthwise: {percentage: lengthwisePerc, pixels: lengthwisePx},
       crosswise: {pixels: crosswisePx}
-    } = parseMultiUnitPathPlacement(placement);
+    } = parseMixedUnitPathPlacement(placement);
 
     const refPointContainer = new ConnectorRefPointContainer({ crosswisePx, lengthwisePerc, lengthwisePx });
     refPointContainer.parentConnector = this;
@@ -637,7 +637,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     }
   }
 
-  private checkInlinePointsHelper(pointLetter: string): [Element, MultiUnitOrderedPairString] | null {
+  private checkInlinePointsHelper(pointLetter: string): [Element, MixedUnitXYPlacement] | null {
     const pointSpecifier = this.getAttribute(`point-${pointLetter.toLowerCase()}`);
     if (!pointSpecifier) { return null; }
     
@@ -645,7 +645,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     const matchPointFormat = pointSpecifier.match(/(.+),\s*(\(.+\))/);
     if (!matchPointFormat) { throw new CustomErrorClasses.InvalidConnectorError(`Invalid point-${pointLetter.toLowerCase()} attribute value "${pointSpecifier}"`); }
 
-    const [selector, ordPair] = matchPointFormat.slice(1) as [string, MultiUnitOrderedPairString];
+    const [selector, ordPair] = matchPointFormat.slice(1) as [string, MixedUnitXYPlacement];
 
     const targElem = document.querySelector(selector);
     if (!targElem) { throw new CustomErrorClasses.InvalidConnectorError(
@@ -795,12 +795,12 @@ export class WebchalkConnectorElement extends HTMLElement {
     }
 
     if (A) {
-      this.pointA = [...A] as [DOMElement, MultiUnitOrderedPairString]; // we already know A[0] must be a valid element by here
-      this.pointAComputed = {elem: A[0] as DOMElement, placement: A[1] === 'closest-circumference' ? A[1] : {...parseMultiUnitPlacement(A[1])}};
+      this.pointA = [...A] as [DOMElement, MixedUnitXYPlacement]; // we already know A[0] must be a valid element by here
+      this.pointAComputed = {elem: A[0] as DOMElement, placement: A[1] === 'closest-circumference' ? A[1] : {...parseMixedUnitPlacement(A[1])}};
     }
     if (B) {
-      this.pointB = [...B] as [DOMElement, MultiUnitOrderedPairString];
-      this.pointBComputed = {elem: B[0] as DOMElement, placement: B[1] === 'closest-circumference' ? B[1] : {...parseMultiUnitPlacement(B[1])}};
+      this.pointB = [...B] as [DOMElement, MixedUnitXYPlacement];
+      this.pointBComputed = {elem: B[0] as DOMElement, placement: B[1] === 'closest-circumference' ? B[1] : {...parseMixedUnitPlacement(B[1])}};
     }
 
     const {updateNow = true} = options;
@@ -882,7 +882,7 @@ export class WebchalkConnectorElement extends HTMLElement {
     let ax = NaN, bx = NaN, ay = NaN, by = NaN;
 
     const computeInterpolatedXY = (
-      placement: {x: ParsedMultiUnitPlacement; y: ParsedMultiUnitPlacement;},
+      placement: {x: ParsedMixedUnitPlacement; y: ParsedMixedUnitPlacement;},
       boundingRect: DOMRect
     ): [x: number, y: number] => {
       
@@ -939,7 +939,7 @@ export class WebchalkConnectorElement extends HTMLElement {
 
       const {
         y: {percentage: crosswiseScalar, pixels: crosswiseOffset}
-      } = parseMultiUnitPlacement(`0%, ${this.offset}`);
+      } = parseMixedUnitPlacement(`0%, ${this.offset}`);
       
       ax += perpUnitVector.x * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);
       bx += perpUnitVector.x * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);

@@ -21,31 +21,35 @@ interface TranslationOffset {
   /**
    * Determines offsets to apply to both X and Y positional components.
    *  * The offset is applied _after_ {@link alignment} is applied.
-   *  * It is a string in the form "{@link CssLength}, {@link CssLength}".
+   *  * It is a string in the form "{@link CssComplexLength}, {@link CssComplexLength}".
    * @example
    * ```ts
    * // move 12px right and 50% of own height down
-   * {selfOffset: "12px, 50%"}
+   * {offset: "12px, 50%"}
+   * // move 10% minus 5px horizontally and 4rem up
+   * {offset: "10% - 5px, -4rem"}
    * ```
    */
-  selfOffset: `${CssLength}, ${CssLength}`;
+  offset: `${MixedCssLength}, ${MixedCssLength}`;
 }
 
 // CHANGE NOTE: Use strings in the format of <number><CssLengthUnit> and remove XY things
 /**
  * An options object for the translate animation.
  */
-export interface TranslateOptions extends TranslationOffset {
+export interface TranslateOptions {
   /**
    * The distances to travel in the X and Y directions.
-   *  * It is a string in the form "{@link CssLength}, {@link CssLength}".
+   *  * It is a string in the form "{@link CssComplexLength}, {@link CssComplexLength}".
    * @example
    * ```ts
    * // move 12px right and 50% of own height down
    * {translate: "12px, 50%"}
+   * // move 10% minus 5px horizontally and 4rem up
+   * {translate: "10% - 5px, -4rem"}
    * ```
    */
-  translate: `${CssLength}, ${CssLength}`;
+  translate: `${MixedCssLength}, ${MixedCssLength}`;
 }
 
 /**
@@ -57,17 +61,19 @@ export interface MoveToOptions extends TranslationOffset {
   /**
    * The offset with respect to the target's left and top bound.
    *  * The offset is applied _after_ {@link alignment} is applied.
-   *  * It is a string in the form "{@link CssLength}, {@link CssLength}".
+   *  * It is a string in the form "{@link percentage}, {@link percentage}".
    * @example
    * ```ts
-   * // move 12px right and 50% of target element's height down
-   * {targetOffset: "12px, 50%"}
+   * // move an additional 12% of the target element's width right and 50% of target element's height down
+   * {offsetToTarget: "12%, 50%"}
+   * // move an additional 18% of the target element's height up
+   * {offsetToTarget: "0, -18%"}
    * ```
    */
-  targetOffset: `${CssLength}, ${CssLength}`;
-  /** If `true`, there will be no horizontal translation with respect to the target element (offsets still apply). */
+  offsetToTarget: `${percentage | 0}, ${percentage | 0}`;
+  /** If `true`, there will be no horizontal alignment translation (but any specified offsets will still apply). */
   preserveX: boolean;
-  /** If `true`, there will be no vertical translation with respect to the target element (offsets still apply). */
+  /** If `true`, there will be no vertical alignment translation (but any specified offsets will still apply). */
   preserveY: boolean;
 }
 
@@ -76,9 +82,9 @@ export interface MoveToOptions extends TranslationOffset {
  */
 export interface ScrollingOptions {
   /** Determines the intersection point of the scrolling container with respect to its top-left bound. */
-  scrollableOffset?: [x: MultiUnitPlacementX, y: MultiUnitPlacementY];
+  scrollableOffset?: [x: MixedUnitPlacementX, y: MixedUnitPlacementY];
   /** Determines the intersection point of the scroll target with respect to its top-left corner. */
-  targetOffset?: [x: MultiUnitPlacementX, y: MultiUnitPlacementY];
+  targetOffset?: [x: MixedUnitPlacementX, y: MixedUnitPlacementY];
   /** If `true`, the scrolling container will not scroll horizontally. */
   preserveX?: boolean;
   /** If `true`, the scrolling container will not scroll vertically. */
@@ -95,6 +101,7 @@ export interface ScrollingOptions {
 export type CssLengthUnit = | 'px' | 'rem' | '%';
 /** A string in the form of a number and a CSS length unit, such as `"12px"`. */
 export type CssLength = `${number}${CssLengthUnit}` | '0';
+export type MixedCssLength = `${number}${CssLengthUnit}` | `${percentage} ${operator} ${pixels|rem}` | '0';
 /**
  * Keywords for common alignments along the y-axis.
  *  * `"top"` indicates a distance of 0% from the top of an element.
@@ -114,6 +121,8 @@ export type CssXAlignment = | 'left' | 'center' | 'right';
 export type percentage = `${number}%`;
 /** A string in the form of a number and 'px', such as `"12px"`. */
 export type pixels = `${number}px`
+/** A string in the form of a number and 'rem', such as `"2rem"`. */
+export type rem = `${number}rem`
 /** A string that is simply either the plus sign `"+"` or the minus sign `"-"`. */
 export type operator = '+' | '-';
 
@@ -122,20 +131,20 @@ export type operator = '+' | '-';
  *  * {@link percentage} (such as `"50%"`).
  *  * {@link pixels} (such as `"12px"`).
  *  * {@link CssXAlignment} (such as `"center"` (which is equivalent to `"50%"`) and `"left"` (which is equivalent to `"0%"`)).
- *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"` and `"30px - 20%"`).
+ *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"`).
  *  * {@link CssXAlignment} (+|-) ({@link pixels}|{@link percentage}) (such as `"left + 50%"` and `"center - 12px"`).
  */
-export type MultiUnitPlacementX = percentage | pixels | CssXAlignment | `${percentage} ${operator} ${pixels}` | `${pixels} ${operator} ${percentage}` | `${CssXAlignment} ${operator} ${pixels | percentage}`;
+export type MixedUnitPlacementX = percentage | pixels | CssXAlignment | `${percentage} ${operator} ${pixels}` | `${CssXAlignment} ${operator} ${pixels | percentage}`;
 
 /**
  * Denotes an X coordinate alignment in the following formats:
  *  * {@link percentage} (such as `"50%"`).
  *  * {@link pixels} (such as `"12px"`).
  *  * {@link CssYAlignment} (such as `"middle"` (which is equivalent to `"50%"`) and `"top"` (which is equivalent to `"0%"`)).
- *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"` and `"30px - 20%"`).
+ *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"`).
  *  * {@link CssYAlignment} (+|-) ({@link pixels}|{@link percentage}) (such as `"top + 50%"` and `"middle - 12px"`).
  */
-export type MultiUnitPlacementY = percentage | pixels | CssYAlignment | `${percentage} ${operator} ${pixels}` | `${pixels} ${operator} ${percentage}` | `${CssYAlignment} ${operator} ${pixels | percentage}`;
+export type MixedUnitPlacementY = percentage | pixels | CssYAlignment | `${percentage} ${operator} ${pixels}` | `${CssYAlignment} ${operator} ${pixels | percentage}`;
 
 /**
  * Denotes a (lengthwise, crosswise) path alignment pair in the string form `"L, C"`,
@@ -146,25 +155,25 @@ export type MultiUnitPlacementY = percentage | pixels | CssYAlignment | `${perce
  *  * `"35px, 100px"` (35px along the path, then + a 100px offset perpendicular)
  *  * `"5% + 2px, 8px"` (5% along the path + 2 px from that point, then + an 8px offset perpendicular)
  *  * `"100% - 30px, 0px"` (30px back from the end of the path)
- *  * `"0%, 0px"` (the beginning of the path)
+ *  * `"0, 0"` (the beginning of the path)
  */
-export type MultiUnitPathPlacement = `${pixels | percentage}, ${pixels}` | `${percentage} ${operator} ${pixels}, ${pixels}`;
+export type MixedUnitPathPlacement = `${pixels | percentage | '0'}, ${pixels | '0'}` | `${percentage} ${operator} ${pixels}, ${pixels | '0'}`;
 
 /**
  * Denotes an (X, Y) coordinate pair in the string form `"X, Y"`,
- * where X is a {@link MultiUnitPlacementX} and Y is a {@link MultiUnitPlacementY}. Examples:
+ * where X is a {@link MixedUnitPlacementX} and Y is a {@link MixedUnitPlacementY}. Examples:
  *  * `"50%, 20px"`
  *  * `"50% + 35px, bottom"`
  *  * `"center + 40%, 30px - 12%"`
  *  * `"center, middle"`
  */
-export type MultiUnitOrderedPairString = `${MultiUnitPlacementX}, ${MultiUnitPlacementY}`;
+export type MixedUnitXYPlacement = `${MixedUnitPlacementX}, ${MixedUnitPlacementY}`;
 
 /**
- * A tuple containing the result of parsing a multi-unit placement string
+ * A tuple containing the result of parsing a mixed-unit placement string
  * into a percentage number (where 1 means 100%) and a pixels number.
  */
-export type ParsedMultiUnitPlacement = {percentage: number; pixels: number;};
+export type ParsedMixedUnitPlacement = {percentage: number; pixels: number;};
 
 /**
  * All the possible values of an {@link AnimClip} subclass instance's category value.

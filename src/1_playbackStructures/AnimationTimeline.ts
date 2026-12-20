@@ -1265,10 +1265,10 @@ export class AnimTimeline {
    *     webchalk.newSequence(
    *       {jumpTag: 'move around'},
    *       [
-   *         Motion(square, '~translate', [{translate: '200px 0px'}]),
-   *         Motion(square, '~translate', [{translate: '0px 200px'}]),
-   *         Motion(square, '~translate', [{translate: '-200px 0px'}]),
-   *         Motion(square, '~translate', [{translate: '0px -200px'}]),
+   *         Motion(square, '~translate', [{translate: '200px, 0px'}]),
+   *         Motion(square, '~translate', [{translate: '0px, 200px'}]),
+   *         Motion(square, '~translate', [{translate: '-200px, 0px'}]),
+   *         Motion(square, '~translate', [{translate: '0px, -200px'}]),
    *       ]
    *     ),
    * 

@@ -1844,6 +1844,10 @@ code {
   fill: black;
 }
 
+.connector__ref-points-group {
+  pointer-events: none;
+}
+
 .connector__path--mask {
   stroke: white !important;
   fill: none !important;
@@ -1867,6 +1871,13 @@ code {
 .connector__marker--mask {
   stroke: black !important;
   fill: black !important;
+}
+
+.connector__ref-point {
+  fill: none !important;
+  stroke: none !important;
+  width: 1px !important;
+  height: 1px !important;
 }
 
 /*# sourceMappingURL=main.css.map */

@@ -302,7 +302,7 @@ const square = document.querySelector('.square');
 //                                     A       B           C
 const entClip = clipFactories.Entrance(square, '~fade-in', []);
 //                                   A       B             C
-const motClip = clipFactories.Motion(square, '~translate', [{translate: '500px, 0px', selfOffset: '50%, 50%'}]);
+const motClip = clipFactories.Motion(square, '~translate', [{translate: '50% + 500px, 50% + 0px'}]);
 //                                     A       B             C        D
 const empClip = clipFactories.Emphasis(square, '~highlight', ['red'], {duration: 2000, easing: 'ease-in'});
 
@@ -417,7 +417,7 @@ const clip1 = Motion(square, '~translate', [{translate: '200px, 300rem'}]);
 //                   A       B           C
 const clip2 = Motion(circle, '~move-to', [document.querySelector('body'), {alignment: 'center, middle'}]);
 //                   A         B           C                                                             D
-const clip3 = Motion(triangle, '~move-to', [circle, {alignment: 'center, top', selfOffset: '0%, -100%'}], {duration: 2000});
+const clip3 = Motion(triangle, '~move-to', [circle, {alignment: 'center, top', offset: '0%, -100%'}], {duration: 2000});
 
 // play clips one at a time
 (async() => {

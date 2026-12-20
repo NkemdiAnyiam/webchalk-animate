@@ -2,7 +2,7 @@ import { AnimClip, AnimClipConfig, AnimClipModifiers, AnimClipTiming } from "./A
 import { CustomErrorClasses, errorTip, ErrorGUIMessageFragments } from "../5_utils/errors";
 import { codeElTS, createDetailsEl, fragment, getPartial, TBA_DURATION, createUListEl, codeElCSS, codeElHTML, createOListEl } from "../5_utils/helpers";
 import type { Webchalk } from "../Webchalk";
-import { DOMElement, MultiUnitOrderedPairString, RootNodeEditStats, TextEditRate } from "../5_utils/interfaces";
+import { DOMElement, MixedUnitXYPlacement, RootNodeEditStats, TextEditRate } from "../5_utils/interfaces";
 import { PickFromArray } from "../5_utils/utilityTypes";
 import { DrawConnectorConfig, WebchalkConnectorElement } from "../3_shapes/elements/WebchalkConnectorElement";
 import { PresetEffectDefinition, PresetEffectBank, EffectOptions, Layer3MutableClipConfig, EffectNameIn } from "../2_animationEffects/presetEffectCreation";
@@ -648,11 +648,11 @@ export interface MotionClipConfig extends AnimClipConfig {
  * 
  * // create motion clips using factory function
  * //                   A       B             C
- * const clip1 = Motion(square, '~translate', [{translate: '200px 300rem'}]);
+ * const clip1 = Motion(square, '~translate', [{translate: '200px, 300rem'}]);
  * //                   A       B           C
- * const clip2 = Motion(circle, '~move-to', [document.querySelector('body'), {alignment: 'center middle'}]);
+ * const clip2 = Motion(circle, '~move-to', [document.querySelector('body'), {alignment: 'center, middle'}]);
  * //                   A         B           C                                                             D
- * const clip3 = Motion(triangle, '~move-to', [circle, {alignment: 'center top', selfOffset: '0% -100%'}], {duration: 2000});
+ * const clip3 = Motion(triangle, '~move-to', [circle, {alignment: 'center, top', offset: '0%, -100%'}], {duration: 2000});
  * 
  * // play clips one at a time
  * (async() => {
@@ -972,8 +972,8 @@ export class TransitionClip<TPresetEffectDefinition extends PresetEffectDefiniti
 export interface ConnectorEntranceClipConfig extends AnimClipConfig {
   hideNowType: 'display-none' | null;
   newPoints: {
-    A?: [elemA: Element | null | undefined, MultiUnitOrderedPairString];
-    B?: [elemB: Element | null | undefined, MultiUnitOrderedPairString];
+    A?: [elemA: Element | null | undefined, MixedUnitXYPlacement];
+    B?: [elemB: Element | null | undefined, MixedUnitXYPlacement];
   };
   autoRedrawEnabled: boolean | null;
 };
@@ -1022,7 +1022,7 @@ export interface ConnectorEntranceClipModifiers extends AnimClipModifiers, Pick<
  * 
  * // select connector elements from the DOM or create them using drawConnector()
  * const topConnector = document.querySelector('.connector--thick');
- * const middleConnector = drawConnector([circle1, '(right, middle)'], [circle2, '(left, middle)'], {
+ * const middleConnector = drawConnector([circle1, 'right, middle'], [circle2, 'left, middle'], {
  *   cssClasses: ['connector--skinny']
  * });
  * const verticalConnector = document.querySelector('.connector--red');
@@ -1039,7 +1039,7 @@ export interface ConnectorEntranceClipModifiers extends AnimClipModifiers, Pick<
  * const clip3 = ConnectorEntrance(verticalConnector, '~trace', ['from-bottom'], {delay: 500});
  * //                              A                B          C   D
  * const clip4 = ConnectorEntrance(bottomConnector, '~appear', [], {
- *   newPoints: {A: [circle2, '(left, -20px)'], B: [circle2, '(90%, bottom + 20px)']}
+ *   newPoints: {A: [circle2, 'left, -20px'], B: [circle2, '90%, bottom + 20px']}
  * });
  * 
  * // play clips (all will play at the same time because they are asynchronous)
@@ -1056,10 +1056,10 @@ export interface ConnectorEntranceClipModifiers extends AnimClipModifiers, Pick<
 export class ConnectorEntranceClip<TPresetEffectDefinition extends PresetEffectDefinition<ConnectorEntranceClip, ConnectorEntranceClipConfig> = PresetEffectDefinition> extends AnimClip<TPresetEffectDefinition, ConnectorEntranceClipConfig> {
   protected get category(): 'Connector Entrance' { return 'Connector Entrance'; }
   readonly domElem: WebchalkConnectorElement;
-  protected prevPointA?: [elemA: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
-  protected prevPointB?: [elemB: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
-  protected newPointA?: [elemA: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'];
-  protected newPointB?: [elemB: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'];
+  protected prevPointA?: [elemA: Element, placement: MixedUnitXYPlacement | 'closest-circumference'] | null;
+  protected prevPointB?: [elemB: Element, placement: MixedUnitXYPlacement | 'closest-circumference'] | null;
+  protected newPointA?: [elemA: Element, placement: MixedUnitXYPlacement | 'closest-circumference'];
+  protected newPointB?: [elemB: Element, placement: MixedUnitXYPlacement | 'closest-circumference'];
 
   protected prevConnectorConfig: Pick<DrawConnectorConfig, 'autoRedrawEnabled'> = {} as Pick<DrawConnectorConfig, 'autoRedrawEnabled'>;
 
@@ -1360,7 +1360,7 @@ export interface ConnectorExitClipConfig extends AnimClipConfig {
  * 
  * // select connector elements from the DOM or create them using drawConnector()
  * const topConnector = document.querySelector('.connector--thick');
- * const middleConnector = drawConnector([circle1, '(right, middle)'], [circle2, '(left, middle)'], {
+ * const middleConnector = drawConnector([circle1, 'right, middle'], [circle2, 'left, middle'], {
  *   cssClasses: ['connector--skinny']
  * });
  * const verticalConnector = document.querySelector('.connector--red');
@@ -1377,7 +1377,7 @@ export interface ConnectorExitClipConfig extends AnimClipConfig {
  * const clip3 = ConnectorEntrance(verticalConnector, '~trace', ['from-bottom'], {delay: 500});
  * //                              A                B          C   D
  * const clip4 = ConnectorEntrance(bottomConnector, '~appear', [], {
- *   newPoints: {A: [circle2, '(left, -20px)'], B: [circle2, '(90%, bottom + 20px)']}
+ *   newPoints: {A: [circle2, 'left, -20px'], B: [circle2, '90%, bottom + 20px']}
  * });
  * 
  * // play clips (all will play at the same time because they are asynchronous)
@@ -1394,8 +1394,8 @@ export interface ConnectorExitClipConfig extends AnimClipConfig {
 export class ConnectorExitClip<TPresetEffectDefinition extends PresetEffectDefinition<ConnectorExitClip, ConnectorExitClipConfig> = PresetEffectDefinition> extends AnimClip<TPresetEffectDefinition, ConnectorExitClipConfig> {
   protected get category(): 'Connector Exit' { return 'Connector Exit'; }
   readonly domElem: WebchalkConnectorElement;
-  protected prevPointA?: [elemA: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
-  protected prevPointB?: [elemB: Element, placement: MultiUnitOrderedPairString | 'closest-circumference'] | null;
+  protected prevPointA?: [elemA: Element, placement: MixedUnitXYPlacement | 'closest-circumference'] | null;
+  protected prevPointB?: [elemB: Element, placement: MixedUnitXYPlacement | 'closest-circumference'] | null;
   
   protected prevConnectorConfig: Pick<DrawConnectorConfig, 'autoRedrawEnabled'> = {} as Pick<DrawConnectorConfig, 'autoRedrawEnabled'>;
 
