@@ -383,10 +383,6 @@ export const customMotions = definePresetEffectBank(
           const selfOffsetY = selfOffsetComponents?.[1] ?? '0px';
           const targetOffsetX = targetOffsetComponents?.[0] ?? '0%';
           const targetOffsetY = targetOffsetComponents?.[1] ?? '0%';
-          const {
-            preserveX = false,
-            preserveY = false,
-          } = translationOptions;
           
           // get the bounding boxes of our DOM element and the target element
           const rectSelf = WebchalkUtils.getBoundingClientRectOfHidden(self);
@@ -395,10 +391,10 @@ export const customMotions = definePresetEffectBank(
           // the displacement will start as the difference between the target element's position and our element's position
           const baseXTrans: number = alignmentX === 'center'
             ? ((rectTarget.left + rectTarget.width/2) - (rectSelf.left + rectSelf.width/2))
-            : (preserveX ? 0 : rectTarget[alignmentX] - rectSelf[alignmentX]);
+            : (alignmentX === 'none' ? 0 : rectTarget[alignmentX] - rectSelf[alignmentX]);
           const baseYTrans: number = alignmentY === 'middle'
             ? ((rectTarget.top + rectTarget.height/2) - (rectSelf.top + rectSelf.height/2))
-            : (preserveY ? 0 : rectTarget[alignmentY] - rectSelf[alignmentY]);
+            : (alignmentY === 'none' ? 0 : rectTarget[alignmentY] - rectSelf[alignmentY]);
 
           // there may also be additional offset with respect to the target element
           let targetOffsetXTrans = targetOffsetX;

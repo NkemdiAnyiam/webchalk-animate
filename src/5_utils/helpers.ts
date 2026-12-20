@@ -265,7 +265,7 @@ export const parseXYString = (xyStr: `${MixedCssLength}, ${MixedCssLength}` | un
     // convert any '0' to '0px' to make compatible with CSS calc() usage
     .map(str => str === '0' ? '0px' : str) as [x: MixedCssLength, y: MixedCssLength] | undefined;
 };
-export const parseXYAlignmentString = (xyStr: `${CssXAlignment}, ${CssYAlignment}` | undefined): [x: CssXAlignment, y: CssYAlignment] | undefined => {
+export const parseXYAlignmentString = (xyStr: `${CssXAlignment | 'none'}, ${CssYAlignment | 'none'}` | undefined): [x: CssXAlignment | 'none', y: CssYAlignment | 'none'] | undefined => {
   return xyStr?.split(', ') as [x: CssXAlignment, y: CssYAlignment] | undefined;
 };
 

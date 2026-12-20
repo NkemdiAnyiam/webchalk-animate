@@ -57,7 +57,7 @@ export interface TranslateOptions {
  */
 export interface MoveToOptions extends TranslationOffset {
   /** Determines horizontal and vertical alignment with target element. */
-  alignment: `${CssXAlignment}, ${CssYAlignment}`;
+  alignment: `${CssXAlignment | 'none'}, ${CssYAlignment | 'none'}`;
   /**
    * The offset with respect to the target's left and top bound.
    *  * The offset is applied _after_ {@link alignment} is applied.
@@ -71,10 +71,10 @@ export interface MoveToOptions extends TranslationOffset {
    * ```
    */
   offsetToTarget: `${percentage | 0}, ${percentage | 0}`;
-  /** If `true`, there will be no horizontal alignment translation (but any specified offsets will still apply). */
-  preserveX: boolean;
-  /** If `true`, there will be no vertical alignment translation (but any specified offsets will still apply). */
-  preserveY: boolean;
+  // /** If `true`, there will be no horizontal alignment translation (but any specified offsets will still apply). */
+  // preserveX: boolean;
+  // /** If `true`, there will be no vertical alignment translation (but any specified offsets will still apply). */
+  // preserveY: boolean;
 }
 
 /**
