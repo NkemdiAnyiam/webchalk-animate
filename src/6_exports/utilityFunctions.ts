@@ -5,5 +5,5 @@ export {
   getPartial,
   parseMultiUnitPlacement,
   parseXYAlignmentString,
-  parseXYTupleString,
+  parseXYString,
 } from "../5_utils/helpers";

@@ -575,7 +575,7 @@ export class WebchalkConnectorElement extends HTMLElement {
       const {
         x: {percentage: lengthwiseScalar, pixels: lengthwiseOffset},
         y: {percentage: crosswiseScalar, pixels: crosswiseOffset}
-       } = parseMultiUnitPlacement(`(${lengthwise}, ${crosswise})`);
+       } = parseMultiUnitPlacement(`${lengthwise}, ${crosswise}`);
 
       // compute curve anchor lengthwise displacement
       const lengthwiseX = ax + (
@@ -939,7 +939,7 @@ export class WebchalkConnectorElement extends HTMLElement {
 
       const {
         y: {percentage: crosswiseScalar, pixels: crosswiseOffset}
-      } = parseMultiUnitPlacement(`(0%, ${this.offset})`);
+      } = parseMultiUnitPlacement(`0%, ${this.offset}`);
       
       ax += perpUnitVector.x * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);
       bx += perpUnitVector.x * (pathLength * crosswiseScalar + crosswiseOffset) * (this.curve?.mirrored ? -1 : 1);

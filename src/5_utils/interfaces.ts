@@ -21,14 +21,14 @@ interface TranslationOffset {
   /**
    * Determines offsets to apply to both X and Y positional components.
    *  * The offset is applied _after_ {@link alignment} is applied.
-   *  * It is a string in the form "{@link CssLength} {@link CssLength}".
+   *  * It is a string in the form "{@link CssLength}, {@link CssLength}".
    * @example
    * ```ts
    * // move 12px right and 50% of own height down
-   * {selfOffset: "12px 50%"}
+   * {selfOffset: "12px, 50%"}
    * ```
    */
-  selfOffset: `${CssLength} ${CssLength}`;
+  selfOffset: `${CssLength}, ${CssLength}`;
 }
 
 // CHANGE NOTE: Use strings in the format of <number><CssLengthUnit> and remove XY things
@@ -38,14 +38,14 @@ interface TranslationOffset {
 export interface TranslateOptions extends TranslationOffset {
   /**
    * The distances to travel in the X and Y directions.
-   *  * It is a string in the form "{@link CssLength} {@link CssLength}".
+   *  * It is a string in the form "{@link CssLength}, {@link CssLength}".
    * @example
    * ```ts
    * // move 12px right and 50% of own height down
-   * {translate: "12px 50%"}
+   * {translate: "12px, 50%"}
    * ```
    */
-  translate: `${CssLength} ${CssLength}`;
+  translate: `${CssLength}, ${CssLength}`;
 }
 
 /**
@@ -53,18 +53,18 @@ export interface TranslateOptions extends TranslationOffset {
  */
 export interface MoveToOptions extends TranslationOffset {
   /** Determines horizontal and vertical alignment with target element. */
-  alignment: `${CssXAlignment} ${CssYAlignment}`;
+  alignment: `${CssXAlignment}, ${CssYAlignment}`;
   /**
    * The offset with respect to the target's left and top bound.
    *  * The offset is applied _after_ {@link alignment} is applied.
-   *  * It is a string in the form "{@link CssLength} {@link CssLength}".
+   *  * It is a string in the form "{@link CssLength}, {@link CssLength}".
    * @example
    * ```ts
    * // move 12px right and 50% of target element's height down
-   * {targetOffset: "12px 50%"}
+   * {targetOffset: "12px, 50%"}
    * ```
    */
-  targetOffset: `${CssLength} ${CssLength}`;
+  targetOffset: `${CssLength}, ${CssLength}`;
   /** If `true`, there will be no horizontal translation with respect to the target element (offsets still apply). */
   preserveX: boolean;
   /** If `true`, there will be no vertical translation with respect to the target element (offsets still apply). */
@@ -138,27 +138,27 @@ export type MultiUnitPlacementX = percentage | pixels | CssXAlignment | `${perce
 export type MultiUnitPlacementY = percentage | pixels | CssYAlignment | `${percentage} ${operator} ${pixels}` | `${pixels} ${operator} ${percentage}` | `${CssYAlignment} ${operator} ${pixels | percentage}`;
 
 /**
- * Denotes a (lengthwise, crosswise) path alignment pair in the string form `"(L, C)"`,
+ * Denotes a (lengthwise, crosswise) path alignment pair in the string form `"L, C"`,
  * where L is the position ({@link pixels} and/or {@link percentage}) along the path
  * and C is the {@link pixels} offset perpendicular to wherever L lands.
  * Examples:
- *  * `"(50%, 20px)"` (midpoint of the path, then + a 20px offset perpendicular to that point)
- *  * `"(35px, 100px)"` (35px along the path, then + a 100px offset perpendicular)
- *  * `"(5% + 2px, 8px)"` (5% along the path + 2 px from that point, then + an 8px offset perpendicular)
- *  * `"(100% - 30px, 0px)"` (30px back from the end of the path)
- *  * `"(0%, 0px)"` (the beginning of the path)
+ *  * `"50%, 20px"` (midpoint of the path, then + a 20px offset perpendicular to that point)
+ *  * `"35px, 100px"` (35px along the path, then + a 100px offset perpendicular)
+ *  * `"5% + 2px, 8px"` (5% along the path + 2 px from that point, then + an 8px offset perpendicular)
+ *  * `"100% - 30px, 0px"` (30px back from the end of the path)
+ *  * `"0%, 0px"` (the beginning of the path)
  */
-export type MultiUnitPathPlacement = `(${pixels | percentage}, ${pixels})` | `(${percentage} ${operator} ${pixels}, ${pixels})`;
+export type MultiUnitPathPlacement = `${pixels | percentage}, ${pixels}` | `${percentage} ${operator} ${pixels}, ${pixels}`;
 
 /**
- * Denotes an (X, Y) coordinate pair in the string form `"(X, Y)"`,
+ * Denotes an (X, Y) coordinate pair in the string form `"X, Y"`,
  * where X is a {@link MultiUnitPlacementX} and Y is a {@link MultiUnitPlacementY}. Examples:
- *  * `"(50%, 20px)"`
- *  * `"(50% + 35px, bottom)"`
- *  * `"(center + 40%, 30px - 12%)"`
- *  * `"(center, middle)"`
+ *  * `"50%, 20px"`
+ *  * `"50% + 35px, bottom"`
+ *  * `"center + 40%, 30px - 12%"`
+ *  * `"center, middle"`
  */
-export type MultiUnitOrderedPairString = `(${MultiUnitPlacementX}, ${MultiUnitPlacementY})`;
+export type MultiUnitOrderedPairString = `${MultiUnitPlacementX}, ${MultiUnitPlacementY}`;
 
 /**
  * A tuple containing the result of parsing a multi-unit placement string

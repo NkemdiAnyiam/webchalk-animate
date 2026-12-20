@@ -244,28 +244,26 @@ export const overrideHidden = (...elements: Element[]): void => { for (const ele
  */
 export const unOverrideHidden = (...elements: Element[]): void => { for (const element of elements) {element.classList.value = element.classList.value.replace(` webchalk-force-show`, '')} };
 
-export const parseXYTupleString = (tupleStr: `${CssLength} ${CssLength}` | undefined): [x: CssLength, y: CssLength] | undefined => {
-  return tupleStr?.split(' ')
+export const parseXYString = (xyStr: `${CssLength}, ${CssLength}` | undefined): [x: CssLength, y: CssLength] | undefined => {
+  return xyStr?.split(', ')
     // convert any '0' to '0px' to make compatible with CSS calc() usage
     .map(str => str === '0' ? '0px' : str) as [x: CssLength, y: CssLength] | undefined;
 };
-export const parseXYAlignmentString = (tupleStr: `${CssXAlignment} ${CssYAlignment}` | undefined): [x: CssXAlignment, y: CssYAlignment] | undefined => {
-  return tupleStr?.split(' ') as [x: CssXAlignment, y: CssYAlignment] | undefined;
+export const parseXYAlignmentString = (xyStr: `${CssXAlignment}, ${CssYAlignment}` | undefined): [x: CssXAlignment, y: CssYAlignment] | undefined => {
+  return xyStr?.split(', ') as [x: CssXAlignment, y: CssYAlignment] | undefined;
 };
 
 export function parseMultiUnitPlacement(offset: MultiUnitOrderedPairString): {x: ParsedMultiUnitPlacement, y: ParsedMultiUnitPlacement} {
-  // if (typeof offset === 'number') { return [offset, 0]; }
-
   let matchX, matchY;
   
   matchX =
-    offset.match(/^\((left|center|right)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?(?:\%|px)))?/)
-    || offset.match(/^\(((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/)
-    || offset.match(/^\(((?:-)?\d+(?:\.\d+)?px)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?\%))?/);
+    offset.match(/^(left|center|right)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?(?:\%|px)))?/)
+    || offset.match(/^((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/)
+    || offset.match(/^((?:-)?\d+(?:\.\d+)?px)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?\%))?/);
   matchY =
-    offset.match(/(top|middle|bottom)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?(?:\%|px)))?\)$/)
-    || offset.match(/((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?\)$/)
-    || offset.match(/((?:-)?\d+(?:\.\d+)?px)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?\%))?\)$/);
+    offset.match(/(top|middle|bottom)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?(?:\%|px)))?$/)
+    || offset.match(/((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?$/)
+    || offset.match(/((?:-)?\d+(?:\.\d+)?px)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?\%))?$/);
 
   
   if (!matchX || !matchY) {
@@ -329,9 +327,9 @@ export function parseMultiUnitPathPlacement(offset: MultiUnitPathPlacement): {le
   let matchL, matchC;
   
   matchL =
-    offset.match(/^\(((?:-)?\d+(?:\.\d+)?px)/)
-    || offset.match(/^\(((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/);
-  matchC = offset.match(/((?:-)?\d+(?:\.\d+)?px)\)$/);
+    offset.match(/^((?:-)?\d+(?:\.\d+)?px)/)
+    || offset.match(/^((?:-)?\d+(?:\.\d+)?\%)(?:\s*(\+|-)\s*((?:-)?\d+(?:\.\d+)?px))?/);
+  matchC = offset.match(/((?:-)?\d+(?:\.\d+)?px)$/);
 
   
   if (!matchL || !matchC) {
@@ -374,13 +372,13 @@ export const computeSelfScrollingBounds = (scrollable: Element, target: Element,
   const {
     x: {percentage: offsetPercX, pixels: offsetPixelsX},
     y: {percentage: offsetPercY, pixels: offsetPixelsY}
-   } = parseMultiUnitPlacement(`(${scrollOptions.targetOffset?.[0] ?? '0px'}, ${scrollOptions.targetOffset?.[1] ?? '0px'})`);
+   } = parseMultiUnitPlacement(`${scrollOptions.targetOffset?.[0] ?? '0px'}, ${scrollOptions.targetOffset?.[1] ?? '0px'}`);
   // determines the intersection point of the scrolling container
 
   const {
     x: {percentage: placementOffsetPercX, pixels: placementOffsetPixelsX},
     y: {percentage: placementOffsetPercY, pixels: placementOffsetPixelsY}
-   } = parseMultiUnitPlacement(`(${scrollOptions.scrollableOffset?.[0] ?? '0px'}, ${scrollOptions.scrollableOffset?.[1] ?? '0px'})`);
+   } = parseMultiUnitPlacement(`${scrollOptions.scrollableOffset?.[0] ?? '0px'}, ${scrollOptions.scrollableOffset?.[1] ?? '0px'}`);
 
   const selfRect = scrollable.getBoundingClientRect();
   const targetRect = target!.getBoundingClientRect();

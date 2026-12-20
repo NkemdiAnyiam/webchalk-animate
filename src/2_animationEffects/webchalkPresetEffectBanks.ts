@@ -11,7 +11,7 @@ import {
 } from "../1_playbackStructures/AnimationClipCategories";
 import { webchalk } from "../Webchalk";
 import { definePresetEffectBank, formatBank, PresetEffectBank } from "./presetEffectCreation";
-import { computeSelfScrollingBounds, constructInfixTextNodeList, createRootNodeEditStats, deepFreeze, getBoundingClientRectOfHidden, infixTextDelete, infixTextInsert, negateNumString, numCharsInNode, numWordsInNode, parseXYAlignmentString, parseXYTupleString, WORDS_REGEX } from "../5_utils/helpers";
+import { computeSelfScrollingBounds, constructInfixTextNodeList, createRootNodeEditStats, deepFreeze, getBoundingClientRectOfHidden, infixTextDelete, infixTextInsert, negateNumString, numCharsInNode, numWordsInNode, parseXYAlignmentString, parseXYString, WORDS_REGEX } from "../5_utils/helpers";
 import { MoveToOptions, TranslateOptions, CssLengthUnit, ScrollingOptions, Keyframes, RootNodeEditStats, InfixTextNodeList, TextNodeDatum, TextEditOptions } from "../5_utils/interfaces";
 import { useEasing } from "./easing";
 import { CustomErrorClasses } from "../5_utils/errors";
@@ -664,8 +664,8 @@ export const libPresetMotions = definePresetEffectBank('Motion', {
       }
 
       const alignmentComponents = parseXYAlignmentString(translationOptions.alignment);
-      const selfOffsetComponents = parseXYTupleString(translationOptions.selfOffset);
-      const targetOffsetComponents = parseXYTupleString(translationOptions.targetOffset);
+      const selfOffsetComponents = parseXYString(translationOptions.selfOffset);
+      const targetOffsetComponents = parseXYString(translationOptions.targetOffset);
 
       const alignmentX = alignmentComponents?.[0] ?? 'left';
       const alignmentY = alignmentComponents?.[1] ?? 'top';
@@ -732,8 +732,8 @@ export const libPresetMotions = definePresetEffectBank('Motion', {
      * @returns 
      */
     buildFrameGenerators(translationOptions: Partial<TranslateOptions> = {}) {
-      const translationComponents = parseXYTupleString(translationOptions.translate);
-      const selfOffsetComponents =  parseXYTupleString(translationOptions.selfOffset);
+      const translationComponents = parseXYString(translationOptions.translate);
+      const selfOffsetComponents =  parseXYString(translationOptions.selfOffset);
 
       const translateX = translationComponents?.[0] ?? '0px';
       const translateY = translationComponents?.[1] ?? '0px';

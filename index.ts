@@ -18,14 +18,14 @@ const {
 
 const redSquare = document.querySelector('.square');
 const blueCircle = document.querySelector('.circle');
-const correctClip = Motion(redSquare, '~translate', [{translate: '20rem 20rem'}], {duration: 1000});
-const studentClip = Motion(redSquare, '~translate', [{translate: '10rem 20rem'}], {duration: 1000});
+const correctClip = Motion(redSquare, '~translate', [{translate: '20rem, 20rem'}], {duration: 1000});
+const studentClip = Motion(redSquare, '~translate', [{translate: '10rem, 20rem'}], {duration: 1000});
 const result = correctClip.compare(studentClip, ['category', 'effectName']);
 console.log('comparison result:', result);
 
 // console.log(TextEditor(blueCircle, '~insert-text', ['aerstgf'], {durationOrRate: '500wpm'}).getTiming());
 
-const conn = drawConnector([redSquare, '(center, middle)'], [blueCircle, '(center, middle)'], {
+const conn = drawConnector([redSquare, 'center, middle'], [blueCircle, 'center, middle'], {
   cssClasses: ['connector', 'connector--green'],
   markers: {
     A: {},
@@ -66,17 +66,17 @@ const clip = ConnectorEntrance(conn, '~trace', [], {hideNowType: 'display-none'}
 
 seq1.addClips([
   clip,
-  Motion(redSquare, '~translate', [{translate: '200px 0'}], {startsWithPrevious: true, description: 'Move red square'}),
-  Motion(blueCircle, '~translate', [{translate: '200px 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 1000, cssClasses: {toAddOnFinish: ['yo', 'bro']}}),
+  Motion(redSquare, '~translate', [{translate: '200px, 0'}], {startsWithPrevious: true, description: 'Move red square'}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 1000, cssClasses: {toAddOnFinish: ['yo', 'bro']}}),
   TextEditor(redSquare, '~insert-text', ['HELLO WORLD! To what do I owe you all the pleasure?'], {durationOrRate: '300wpm', startsWithPrevious: true, description: 'Insert text to square', delay: 1000}),
   Exit(redSquare, '~fade-out', [], {duration: 1000, description: 'Exit red square'}),
-  Motion(blueCircle, '~translate', [{translate: '200px 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 1000}),
-  Motion(blueCircle, '~translate', [{translate: '200px 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 1000}),
-  Motion(blueCircle, '~translate', [{translate: '200px 0'}], {startsWithPrevious: false, description: 'Move blue circle', delay: 1000}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 1000}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 1000}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 0'}], {startsWithPrevious: false, description: 'Move blue circle', delay: 1000}),
   Entrance(redSquare, '~pinwheel', [1, 'clockwise'], {duration: 500, description: 'Enter red square'}),
   ConnectorExit(conn, '~trace', [], {}),
-  ConnectorEntrance(conn, '~trace', [], {newPoints: { A: [blueCircle, `(left, top)`], B: [blueCircle, `(right, bottom)`] }}),
-  Motion(blueCircle, '~translate', [{translate: '200px 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 5000}),
+  ConnectorEntrance(conn, '~trace', [], {newPoints: { A: [blueCircle, `left, top`], B: [blueCircle, `right, bottom`] }}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 0'}], {startsWithPrevious: true, description: 'Move blue circle', delay: 5000}),
   Exit(redSquare, '~fade-out', [], {description: 'Exit red square'}),
 ]);
 seq1.setHeadings({h2: 'Iteration 1', h3: 'Create array'});
@@ -106,8 +106,8 @@ timeline.addSequences([seq1]);
 
 const seq2 = webchalk.newSequence({autoplays: false, autoplaysNextSequence: true});
 seq2.addClips([
-  Motion(blueCircle, '~translate', [{translate: '200px 200px'}], {duration: 1000, description: 'Move blue circle diagonally'}),
-  Motion(blueCircle, '~translate', [{translate: '200px 0'}], {duration: 1000, description: 'Move blue circle'}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 200px'}], {duration: 1000, description: 'Move blue circle diagonally'}),
+  Motion(blueCircle, '~translate', [{translate: '200px, 0'}], {duration: 1000, description: 'Move blue circle'}),
   // TextEditor(blueCircle, '~insert-text', ['HELLO WORLD! To what do I owe you all the pleasure?'], {durationOrRate: '300wpm', startsWithPrevious: true}),
   Exit(blueCircle, '~fade-out', [], {description: 'Exit blue circle'}),
 ]);
@@ -123,9 +123,9 @@ timeline.addSequences([seq3]);
 
 const seq4 = webchalk.newSequence();
 seq4.addClips([
-  Motion(blueCircle, '~translate', [{translate: '-200px -200px'}], {duration: 1000, description: 'Move blue circle up and left'}),
-  Motion(blueCircle, '~translate', [{translate: '-200px 0'}], {duration: 1000, description: 'Move blue circle left'}),
-  Motion(blueCircle, '~translate', [{translate: '-200px 0'}], {duration: 1000, description: 'Move blue circle left'}),
+  Motion(blueCircle, '~translate', [{translate: '-200px, -200px'}], {duration: 1000, description: 'Move blue circle up and left'}),
+  Motion(blueCircle, '~translate', [{translate: '-200px, 0'}], {duration: 1000, description: 'Move blue circle left'}),
+  Motion(blueCircle, '~translate', [{translate: '-200px, 0'}], {duration: 1000, description: 'Move blue circle left'}),
 ]);
 timeline.addSequences([seq4]);
 
