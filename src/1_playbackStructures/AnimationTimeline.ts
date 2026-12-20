@@ -1017,6 +1017,7 @@ export class AnimTimeline {
 
   private enablePlaybackButtons() {
     if (this.errorState) { throw new CustomErrorClasses.GraphicalUIError(`Cannot enable playback buttons while the timeline is in an error state.`); }
+    this.playbackButtonsContainer?.removeAttribute('disabled');
     for (const button of Object.values(this.playbackButtons)) { button?.enable(); }
   }
 
