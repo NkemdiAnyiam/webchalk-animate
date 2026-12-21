@@ -90,7 +90,7 @@ export type DrawConnectorConfig = {
      *  * {@link percentage} (such as `"50%"`).
      *  * {@link pixels} (such as `"12px"`).
      *  * {@link CssXAlignment} (such as `"center"` (which is equivalent to `"50%"`) and `"left"` (which is equivalent to `"0%"`)).
-     *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"` and `"30px - 20%"`).
+     *  * {@link percentage} (+|-) {@link pixels} (such as `"50% - 12px"`).
      *  * {@link CssXAlignment} (+|-) ({@link pixels}|{@link percentage}) (such as `"left + 50%"` and `"center - 12px"`).
      * 
      * @defaultValue
@@ -104,7 +104,7 @@ export type DrawConnectorConfig = {
      * Acceptable formats:
      *  * {@link percentage} (such as "50%").
      *  * {@link pixels} (such as "12px").
-     *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as "50% - 12px" and "30px - 20%").
+     *  * {@link percentage} (+|-) {@link pixels} (such as "50% - 12px").
      * 
      * @defaultValue
      * ```ts
@@ -128,7 +128,7 @@ export type DrawConnectorConfig = {
    * Acceptable formats:
    *  * {@link percentage} (such as "50%").
    *  * {@link pixels} (such as "12px").
-   *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as "50% - 12px" and "30px - 20%").
+   *  * {@link percentage} (+|-) {@link pixels} (such as "50% - 12px").
    */
   offset: Exclude<MixedUnitPlacementY, CssYAlignment>;
 };

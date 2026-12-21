@@ -131,7 +131,7 @@ export type operator = '+' | '-';
  *  * {@link percentage} (such as `"50%"`).
  *  * {@link pixels} (such as `"12px"`).
  *  * {@link CssXAlignment} (such as `"center"` (which is equivalent to `"50%"`) and `"left"` (which is equivalent to `"0%"`)).
- *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"`).
+ *  * {@link percentage} (+|-) {@link pixels} (such as `"50% - 12px"`).
  *  * {@link CssXAlignment} (+|-) ({@link pixels}|{@link percentage}) (such as `"left + 50%"` and `"center - 12px"`).
  */
 export type MixedUnitPlacementX = percentage | pixels | CssXAlignment | `${percentage} ${operator} ${pixels}` | `${CssXAlignment} ${operator} ${pixels | percentage}`;
@@ -141,7 +141,7 @@ export type MixedUnitPlacementX = percentage | pixels | CssXAlignment | `${perce
  *  * {@link percentage} (such as `"50%"`).
  *  * {@link pixels} (such as `"12px"`).
  *  * {@link CssYAlignment} (such as `"middle"` (which is equivalent to `"50%"`) and `"top"` (which is equivalent to `"0%"`)).
- *  * {@link percentage} (+|-) {@link pixels} or {@link pixels} (+|-) {@link percentage} (such as `"50% - 12px"`).
+ *  * {@link percentage} (+|-) {@link pixels} (such as `"50% - 12px"`).
  *  * {@link CssYAlignment} (+|-) ({@link pixels}|{@link percentage}) (such as `"top + 50%"` and `"middle - 12px"`).
  */
 export type MixedUnitPlacementY = percentage | pixels | CssYAlignment | `${percentage} ${operator} ${pixels}` | `${CssYAlignment} ${operator} ${pixels | percentage}`;
