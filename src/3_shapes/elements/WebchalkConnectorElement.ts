@@ -423,7 +423,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   get pathCoords() {
     const coords = this.mainPath
       .getAttribute('d')!
-      .match(/M (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (?:(?:Q -?\d+(?:\.\d+)? -?\d+(?:\.\d+)?)|(?:L)) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
+      .match(/M (-?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?) (-?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?) (?:(?:Q -?\d+(?:\.\d+)?(?:[eE][\+-]\d+)? -?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?)|(?:L)) (-?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?) (-?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?)/)!
     ;
 
     return {ax: Number(coords[1]), ay: Number(coords[2]), bx: Number(coords[3]), by: Number(coords[4])};
@@ -432,7 +432,7 @@ export class WebchalkConnectorElement extends HTMLElement {
   get pathCurve() {
     const coords = this.mainPath
       .getAttribute('d')!
-      .match(/Q (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/)!
+      .match(/Q (-?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?) (-?\d+(?:\.\d+)?(?:[eE][\+-]\d+)?)/)!
     ;
 
     return {px: Number(coords[1]), py: Number(coords[2])};
